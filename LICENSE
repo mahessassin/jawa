@@ -1,0 +1,46 @@
+Lisensi situs Alih Aksara Jawa (https://aksara.terus.in/jawa/)
+Hak cipta (c) 2026 Mahesa Muhammad Elba
+
+Repositori ini memakai beberapa lisensi, tergantung jenis isinya.
+
+1. KODE PROGRAM: Lisensi MIT
+   Berlaku untuk transliterasi.js, skrip di folder _alat/, serta kode CSS dan
+   JavaScript di dalam berkas HTML. Teks lisensi MIT ada di bagian bawah berkas ini.
+
+2. MATERI DAN TULISAN: Creative Commons Atribusi-NonKomersial-BerbagiSerupa 4.0
+   Internasional (CC BY-NC-SA 4.0)
+   Berlaku untuk tulisan di halaman situs: penjelasan, terjemahan, dan tanya jawab.
+   https://creativecommons.org/licenses/by-nc-sa/4.0/deed.id
+   Kutipan naskah lama (paribasan, kakawin, prasasti) adalah milik umum; lisensi
+   ini hanya berlaku untuk terjemahan, penjelasan, dan susunannya.
+
+3. FONT: SIL Open Font License 1.1
+   Font di folder fonts/ (Noto Sans Javanese) memakai lisensinya sendiri. Lihat fonts/OFL.txt.
+
+4. GAMBAR, FOTO, DAN IDENTITAS
+   Foto pembuat (ikon/mahesa.jpg), ikon situs, dan gambar pratinjau (og.png)
+   tidak termasuk lisensi terbuka di atas. Semua hak dilindungi.
+
+--------------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2026 Mahesa Muhammad Elba
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,195 @@
+/*!
+ * Alih aksara Jawa: mesin alih aksara Latin ⇄ aksara Jawa
+ * © 2026 Mahesa Muhammad Elba
+ * https://aksara.terus.in/jawa
+ */
+// Alih aksara Latin ⇄ aksara Jawa (Unicode).
+// Gugus konsonan ditulis dengan pasangan (pangkon U+A9C0 lalu konsonan, digambar font sebagai pasangan),
+// atau dengan pangkon yang tampak (pangkon + ZWNJ) bila mode pangkon dipilih.
+// Vokal di awal kata ditulis dengan ha (ꦲ), sesuai kebiasaan tulisan Jawa.
+// Tanda ^ menandai aksara gedhé: di depan vokal menjadi aksara swara (^Indonésia → ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ),
+// di depan konsonan menjadi aksara murda (^Prabu → ꦦꦿꦧꦸ).
+(function (root) {
+  const TELU = '꦳';                               // cecak telu, penanda aksara rékan
+  const NGLEGENA = {
+    h: 'ꦲ', n: 'ꦤ', c: 'ꦕ', r: 'ꦫ', k: 'ꦏ', d: 'ꦢ', t: 'ꦠ', s: 'ꦱ', w: 'ꦮ', l: 'ꦭ',
+    p: 'ꦥ', dh: 'ꦝ', j: 'ꦗ', y: 'ꦪ', ny: 'ꦚ', m: 'ꦩ', g: 'ꦒ', b: 'ꦧ', th: 'ꦛ', ng: 'ꦔ',
+    // aksara rékan (serapan)
+    f: 'ꦥ' + TELU, v: 'ꦮ' + TELU, z: 'ꦗ' + TELU, kh: 'ꦏ' + TELU, gh: 'ꦒ' + TELU,
+    dz: 'ꦢ' + TELU, sy: 'ꦱ' + TELU, q: 'ꦐ'
+  };
+  const REKAN = new Set(['f', 'v', 'z', 'kh', 'gh', 'dz', 'sy', 'q']);
+  const VOKAL = { a: '', i: 'ꦶ', u: 'ꦸ', 'é': 'ꦺ', o: 'ꦺꦴ', e: 'ꦼ' };
+  const AKHIR = { ng: 'ꦁ', r: 'ꦂ', h: 'ꦃ' };       // cecak, layar, wignyan
+  const SISIP = { y: 'ꦾ', r: 'ꦿ' };               // pengkal, cakra
+  const KERET = 'ꦽ';                              // cakra + pepet (rê)
+  const PA_CEREK = 'ꦉ', NGA_LELET = 'ꦊ';          // rê dan lê berdiri sendiri
+  const PANGKON = '꧀', ZWNJ = '\u200C';
+  const ANGKA = '꧐꧑꧒꧓꧔꧕꧖꧗꧘꧙', PANGKAT = '꧇';
+  const LINGSA = '꧈', LUNGSI = '꧉';
+  const AKSARA_SWARA = { a: 'ꦄ', i: 'ꦆ', u: 'ꦈ', 'é': 'ꦌ', o: 'ꦎ' };
+  const MURDA = { n: 'ꦟ', c: 'ꦖ', k: 'ꦑ', t: 'ꦡ', s: 'ꦯ', p: 'ꦦ', ny: 'ꦘ', g: 'ꦓ', b: 'ꦨ' };
+
+  const NAMA_VOKAL = { i: 'wulu', u: 'suku', 'é': 'taling', o: 'taling tarung', e: 'pepet' };
+  const NAMA_AKHIR = { ng: 'cecak', r: 'layar', h: 'wignyan' };
+  const NAMA_SISIP = { y: 'pengkal', r: 'cakra' };
+  const nama = x => (REKAN.has(x) ? `${x}a (rékan)` : `${x}a`);
+
+  const TOKEN = /\^|ng|ny|dh|th|kh|gh|dz|sy|[aiuéoe]|[bcdfghjklmnpqrstvwxyz]|[0-9]+|[\s\S]/g;
+
+  function siapkan(teks) {
+    return teks.normalize('NFC').toLowerCase()
+      .replace(/[èëê]/g, m => (m === 'è' ? 'é' : 'e'))
+      .replace(/x/g, 'ks');
+  }
+
+  // Memecah teks menjadi suku kata aksara: [{a: aksara, l: bacaan Latin, k: keterangan}]
+  // Bagian yang bukan huruf (spasi, tanda baca) mendapat k = ''.
+  // pasangan: true = gugus konsonan memakai pasangan, false = pangkon
+  // spasi: false = tulisan tradisional tanpa spasi; konsonan akhir kata disambung pasangan ke kata berikutnya
+  function analisis(teks, { pasangan = true, spasi = true } = {}) {
+    let t = siapkan(teks).match(TOKEN) || [];
+    // awal[i] = token ke-i membuka kata baru sesudah spasi yang dihapus
+    let awal = [];
+    if (!spasi) {
+      const t2 = [];
+      let tandai = false;
+      for (const x of t) {
+        if (x === ' ' || x === '\t' || x === '\u00A0' || x === '-') { if (t2.length) tandai = true; continue; }
+        t2.push(x); awal.push(tandai); if (x !== '^') tandai = false;
+      }
+      t = t2;
+    }
+    const sambung = pasangan ? PANGKON : PANGKON + ZWNJ;
+    const seg = [];
+    let cur = null, mati = false, sesudahVokal = false, putus = false, swara = false;
+    const baru = (a, l, k) => { cur = { a, l, k: [k] }; seg.push(cur); };
+    const tambah = (a, l, k) => { cur.a += a; cur.l += l; if (k) cur.k.push(k); };
+
+    for (let i = 0; i < t.length; i++) {
+      const x = t[i], lanjut = t[i + 1], lanjutAwal = !!awal[i + 1];
+      const lanjutVokal = lanjut in VOKAL && !lanjutAwal;
+
+      if (x === '^') { if (!mati) swara = true; continue; }   // penanda aksara swara
+      const pakaiSwara = swara; swara = false;
+
+      if (x in VOKAL) {
+        if (!mati && pakaiSwara && x in AKSARA_SWARA) baru(AKSARA_SWARA[x], x, `aksara swara ${x}`);   // ^Ana → ꦄꦤ
+        else if (mati && awal[i]) tambah(sambung + 'ꦲ' + VOKAL[x], x,      // tanpa spasi: pitik iku → ꦥꦶꦠꦶꦏ꧀ꦲꦶꦏꦸ
+          (pasangan ? 'pasangan ha' : 'pangkon, lalu ha') + (x === 'a' ? '' : ` + ${NAMA_VOKAL[x]} (${x})`));
+        else if (mati) tambah(VOKAL[x], x, x === 'a' ? '' : `${NAMA_VOKAL[x]} (${x})`);
+        else if (!awal[i] && (t[i - 1] === 'i' || t[i - 1] === 'u')) {   // vokal sesudah i/u disambung ya/wa: Indonésia → …ꦱꦶꦪ, buah → ꦧꦸꦮꦃ
+          const g = t[i - 1] === 'i' ? 'y' : 'w';
+          baru(NGLEGENA[g] + VOKAL[x], x, x === 'a' ? `${g}a` : `${g}a + ${NAMA_VOKAL[x]} (${x})`);
+        }
+        else baru('ꦲ' + VOKAL[x], x, x === 'a' ? 'ha' : `ha + ${NAMA_VOKAL[x]} (${x})`);   // aku → ꦲꦏꦸ
+        mati = false; sesudahVokal = true; putus = false;
+        continue;
+      }
+
+      if (x in NGLEGENA) {
+        if (mati) {
+          if (x === 'r' && lanjut === 'e' && !lanjutAwal && !putus) {
+            tambah(KERET, 're', 'keret (rê)'); i++;                    // prenah → ꦥꦽꦤꦃ
+            mati = false; sesudahVokal = true; putus = false;
+            continue;
+          }
+          if (x in SISIP && lanjutVokal && !putus) {
+            tambah(SISIP[x], x, `${NAMA_SISIP[x]} (${x})`);            // kraton, kyai
+          } else {
+            tambah(sambung + NGLEGENA[x], x,                            // Jawa → ꦗꦮ, sastra → ꦱꦱ꧀ꦠꦿ
+              pasangan ? `pasangan ${x}a` : `pangkon, lalu ${x}a`);
+          }
+        } else if (pakaiSwara && x in MURDA) {
+          baru(MURDA[x], x, `${x}a murda`);                                // ^Bagus → ꦨꦒꦸꦱ꧀
+        } else if (x in AKHIR && sesudahVokal && !lanjutVokal) {
+          tambah(AKHIR[x], x, `${NAMA_AKHIR[x]} (${x})`);                // bangsa, karya, bahkan
+          sesudahVokal = false; putus = false;
+          continue;
+        } else if ((x === 'r' || x === 'l') && lanjut === 'e' && !lanjutAwal) {
+          baru(x === 'r' ? PA_CEREK : NGA_LELET, x + 'e', x === 'r' ? 'pa cêrêk (rê)' : 'nga lêlêt (lê)'); i++;   // rêgêd, lêmah
+          mati = false; sesudahVokal = true; putus = false;
+          continue;
+        } else {
+          baru(NGLEGENA[x], x, nama(x));
+        }
+        mati = true; sesudahVokal = false; putus = false;
+        continue;
+      }
+
+      // Bukan huruf: tutup konsonan yang masih mati.
+      if (x === "'" && mati) { putus = true; continue; }  // pemisah suku kata
+      if (mati) tambah(PANGKON, '', 'pangkon');
+      mati = false; sesudahVokal = false; putus = false;
+      if (/^[0-9]+$/.test(x)) {
+        seg.push({ a: PANGKAT + [...x].map(d => ANGKA[d]).join('') + PANGKAT, l: x, k: ['angka'] });
+      } else if (x === ',') {
+        seg.push({ a: LINGSA, l: x, k: ['pada lingsa'] });
+      } else if (x === '.') {
+        seg.push({ a: LUNGSI, l: x, k: ['pada lungsi'] });
+      } else if (x !== "'") {
+        seg.push({ a: x, l: x, k: [] });
+      }
+      cur = null;
+    }
+    if (mati) tambah(PANGKON, '', 'pangkon');
+    return seg.map(s => ({ a: s.a, l: s.l, k: s.k.filter(Boolean).join(' + ') }));
+  }
+
+  function alihAksara(teks, opsi) {
+    return analisis(teks, opsi).map(s => s.a).join('');
+  }
+
+  // Aksara Jawa → Latin
+  const DASAR = { 'ꦲ': 'h', 'ꦤ': 'n', 'ꦕ': 'c', 'ꦫ': 'r', 'ꦏ': 'k', 'ꦢ': 'd', 'ꦠ': 't', 'ꦱ': 's', 'ꦮ': 'w', 'ꦭ': 'l',
+    'ꦥ': 'p', 'ꦝ': 'dh', 'ꦗ': 'j', 'ꦪ': 'y', 'ꦚ': 'ny', 'ꦩ': 'm', 'ꦒ': 'g', 'ꦧ': 'b', 'ꦛ': 'th', 'ꦔ': 'ng',
+    // aksara murda dan mahaprana dibaca seperti nglegena
+    'ꦟ': 'n', 'ꦑ': 'k', 'ꦡ': 't', 'ꦯ': 's', 'ꦦ': 'p', 'ꦘ': 'ny', 'ꦓ': 'g', 'ꦨ': 'b', 'ꦖ': 'c', 'ꦣ': 'd', 'ꦞ': 'dh', 'ꦜ': 'th',
+    'ꦙ': 'j', 'ꦰ': 's', 'ꦐ': 'q', 'ꦬ': 'r', 'ꦔ': 'ng' };
+  const DARI_REKAN = { 'ꦥ': 'f', 'ꦮ': 'v', 'ꦗ': 'z', 'ꦏ': 'kh', 'ꦒ': 'gh', 'ꦢ': 'dz', 'ꦱ': 'sy' };
+  const SWARA = { 'ꦄ': 'a', 'ꦅ': 'i', 'ꦆ': 'i', 'ꦇ': 'i', 'ꦈ': 'u', 'ꦉ': 're', 'ꦊ': 'le', 'ꦋ': 'leu', 'ꦌ': 'é', 'ꦍ': 'ai', 'ꦎ': 'o' };
+  const BALIK_VOKAL = { 'ꦶ': 'i', 'ꦷ': 'i', 'ꦸ': 'u', 'ꦹ': 'u', 'ꦺ': 'é', 'ꦻ': 'ai', 'ꦼ': 'e' };
+  const BALIK_AKHIR = { 'ꦁ': 'ng', 'ꦂ': 'r', 'ꦃ': 'h' };
+  const BALIK_SISIP = { 'ꦾ': 'y', 'ꦿ': 'r' };
+
+  function balik(teks) {
+    let out = '', suku = null;
+    const tutup = () => {
+      if (!suku) return;
+      // ha tanpa konsonan lain di awal kata: vokal saja (ꦲꦏꦸ → aku)
+      const awal = suku.c === 'h' && (out === '' || /[\s\p{P}]$/u.test(out)) && suku.v;
+      out += (awal ? '' : suku.c) + suku.v + suku.f; suku = null;
+    };
+    for (const c of teks.normalize('NFC')) {
+      if (c in DASAR) { tutup(); suku = { c: DASAR[c], v: 'a', f: '', b: c }; }
+      else if (c === TELU && suku && DARI_REKAN[suku.b]) suku.c = DARI_REKAN[suku.b];
+      else if (suku && c in BALIK_SISIP) suku.c += BALIK_SISIP[c];
+      else if (suku && c === KERET) { suku.c += 'r'; suku.v = 'e'; }
+      else if (suku && c === 'ꦴ') suku.v = suku.v === 'é' ? 'o' : 'a';
+      else if (suku && c in BALIK_VOKAL) suku.v = BALIK_VOKAL[c];
+      else if (suku && c === PANGKON) suku.v = '';
+      else if (c in BALIK_AKHIR) { if (suku) suku.f += BALIK_AKHIR[c]; else out += BALIK_AKHIR[c]; }
+      else if (c in SWARA) { tutup(); suku = { c: '', v: SWARA[c], f: '', b: c }; }
+      else if (ANGKA.includes(c)) { tutup(); out += ANGKA.indexOf(c); }
+      else if (c === LINGSA) { tutup(); out += ','; }
+      else if (c === LUNGSI) { tutup(); out += '.'; }
+      else if (c === ZWNJ || c === '꧋' || c === '꧌' || c === '꧍') { tutup(); }
+      else { tutup(); out += c; }
+    }
+    tutup();
+    // Angka ditulis di antara pada pangkat: ꧇꧒꧐꧒꧖꧇ → 2026
+    out = out.replace(/꧇(\d+)꧇/g, '$1');
+    // Huruf besar di awal kalimat
+    return out.replace(/(^|[.!?]\s*|\n\s*)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+  }
+
+  const TENTANG = Object.freeze({
+    nama: 'Alih aksara Jawa',
+    pembuat: 'Mahesa Muhammad Elba',
+    situs: 'https://aksara.terus.in/jawa',
+    hakCipta: '© 2026 Mahesa Muhammad Elba'
+  });
+
+  root.AksaraJawa = { alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, AKSARA_SWARA, TENTANG };
+  if (typeof module !== 'undefined') module.exports = root.AksaraJawa;
+})(typeof window !== 'undefined' ? window : globalThis);
