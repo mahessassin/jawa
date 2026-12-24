@@ -270,6 +270,12 @@ footer a{color:var(--ink);text-decoration-color:var(--g1);text-underline-offset:
 nav.atas{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%!important;margin-bottom:clamp(28px,5vw,56px)}
 nav.atas .merek{display:flex;align-items:baseline;gap:8px;font:500 22px var(--serif);color:var(--ink);text-decoration:none}
 nav.atas .merek .aks{font-size:20px;color:var(--aksen)}
+nav.atas .jejak{display:flex;align-items:baseline;gap:8px;min-width:0}
+nav.atas .induk{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap;padding:10px 0}
+nav.atas .induk:hover{color:var(--aksen)}
+nav.atas .induk svg{display:none}
+nav.atas .jejak .pisah{color:var(--soft);opacity:.6}
+@media (max-width:520px){nav.atas .induk span{display:none}nav.atas .induk svg{display:block}}
 nav.atas ul{display:flex;align-items:center;gap:4px 18px;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
 nav.atas ul a:not(.unduh){color:var(--soft);text-decoration:none;font-size:14px;padding:10px 0}
 nav.atas ul a:not(.unduh):hover{color:var(--ink)}
@@ -295,6 +301,7 @@ nav.atas ul.turun-isi a[aria-current] b{color:var(--aksen)}
 @media (max-width:800px){
   nav.atas{position:relative;flex-wrap:nowrap}
   nav.atas .merek{margin-right:auto}
+  nav.atas .jejak{margin-right:auto}
   nav.atas .burger{display:inline-flex}
   nav.atas:not(.terbuka) #menu-utama{display:none}
   nav.atas.terbuka #menu-utama{position:fixed;top:var(--atas-panel,72px);left:12px;right:12px;max-height:calc(100dvh - var(--atas-panel,72px) - 12px);overflow:auto;z-index:70;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 48px -18px rgba(40,26,14,.45)}
@@ -633,7 +640,7 @@ section.tanya{padding:clamp(48px,7vw,96px) 0 clamp(24px,4vw,48px)}
   <div class="kabut" aria-hidden="true"></div>
   <div class="wrap">
     <nav class="atas" aria-label="Utama">
-      <a class="merek" href="#alat"><span class="aks" aria-hidden="true">ꦗ</span>Alih aksara Jawa</a>
+      <div class="jejak"><a class="induk" href="../" title="Semua aksara di aksara.terus.in" aria-label="aksara.terus.in, semua aksara"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg><span>aksara.terus.in</span></a><span class="pisah" aria-hidden="true">›</span><a class="merek" href="#alat"><span class="aks" aria-hidden="true">ꦗ</span>Alih aksara Jawa</a></div>
       <button type="button" class="burger" aria-expanded="false" aria-controls="menu-utama" aria-label="Buka menu"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="garis-buka" d="M4 7h16M4 12h16M4 17h16"/><path class="garis-tutup" d="M6 6l12 12M18 6 6 18"/></svg></button>
       <ul id="menu-utama">
         <li class="teks"><a href="#alat">Alih aksara</a></li>
@@ -974,7 +981,7 @@ Alon-alon waton kelakon.</textarea>
   <div>
     Dibuat oleh <a href="https://github.com/mahessassin">Mahesa Muhammad Elba</a>.
     Aksara Jawa di halaman ini ditampilkan dengan font <a href="https://fonts.google.com/noto/specimen/Noto+Sans+Javanese">Noto Sans Javanese</a> (SIL Open Font License 1.1).
-    Ingin menulis aksara Sunda? Buka <a href="../sunda/">alih aksara Sunda</a>.
+    Ingin menulis aksara lain? Buka <a href="../sunda/">alih aksara Sunda</a>, <a href="../kawi/">alih aksara Kawi</a>, <a href="../bali/">alih aksara Bali</a>, atau lihat semua aksara di <a href="../">aksara.terus.in</a>.
     <p class="bagi-situs" id="bagi-situs"><b>Bagikan situs ini:</b>
       <a href="https://wa.me/?text=Tulis%20aksara%20Jawa%20lengkap%20dengan%20pasangannya%2C%20lalu%20jadikan%20gambar%3A%20https%3A%2F%2Faksara.terus.in%2Fjawa%2F" target="_blank" rel="noopener" data-bagi="situs_whatsapp">WhatsApp</a>
       <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Faksara.terus.in%2Fjawa%2F" target="_blank" rel="noopener" data-bagi="situs_facebook">Facebook</a>
