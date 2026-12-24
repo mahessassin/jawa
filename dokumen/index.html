@@ -188,9 +188,9 @@ label.kecil{display:block;font-size:12px;font-weight:600;color:var(--soft);margi
 /* ---------- Kertas (selalu putih, seperti hasil cetak) ---------- */
 .kertas{--ukuran:18pt;width:210mm;min-height:297mm;flex:none;padding:20mm;background:#fff;color:#2e1f12;box-shadow:0 1px 3px rgba(0,0,0,.08),0 24px 60px -24px rgba(0,0,0,.35);color-scheme:light}
 .kertas .aks-teks{font-family:'Aksara Jawa','Noto Sans Javanese',sans-serif;font-weight:400;color:#2e1f12;letter-spacing:0;font-variant-numeric:normal}
-.kertas>div,.kertas>figure{border-radius:4px;cursor:pointer;outline-offset:4px}
-.kertas>div:hover,.kertas>figure:hover{outline:1px dashed #dcc6a6}
-.kertas>.dipilih,.kertas>.dipilih:hover{outline:2px solid #b88a5a}
+.kertas>div,.kertas>figure,.kertas .baris-gambar>figure{border-radius:4px;cursor:pointer;outline-offset:4px}
+.kertas>div:hover,.kertas>figure:hover,.kertas .baris-gambar>figure:hover{outline:1px dashed #dcc6a6}
+.kertas>.dipilih,.kertas>.dipilih:hover,.kertas .baris-gambar>.dipilih,.kertas .baris-gambar>.dipilih:hover{outline:2px solid #b88a5a}
 .kertas h2.aks-teks{font-size:calc(var(--ukuran) * 1.7);font-weight:600;line-height:1.9;margin:0 0 .35em;text-align:center}
 .kertas h3.aks-teks{font-size:calc(var(--ukuran) * 1.28);font-weight:600;line-height:2;margin:.5em 0 .2em}
 .kertas p.aks-teks{font-size:var(--ukuran);line-height:2.25;margin:0 0 .55em;white-space:pre-wrap;word-break:break-word}
@@ -216,6 +216,9 @@ label.kecil{display:block;font-size:12px;font-weight:600;color:var(--soft);margi
 .kertas figure.tengah{margin-inline:auto}
 .kertas figure.kanan{margin-left:auto}
 .kertas figure img{display:block;width:100%;height:auto}
+.kertas .baris-gambar{display:flex;gap:4mm;align-items:flex-start;justify-content:center;margin:.3em 0 1em;break-inside:avoid}
+.kertas .baris-gambar.kiri{justify-content:flex-start}.kertas .baris-gambar.kanan{justify-content:flex-end}
+.kertas .baris-gambar>figure{margin:0;flex:none}
 .kertas figcaption{text-align:center;margin-top:.35em}
 .kertas figcaption .aks-teks{font-size:calc(var(--ukuran) * .72);line-height:2.1;color:#55443a}
 .kertas figcaption .lat{margin:0}
@@ -274,7 +277,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
   .hasil{display:block!important;overflow:visible;padding:0;background:#fff}
   .hasil-dalam{display:block}
   .kertas{width:auto;min-height:0;padding:0;box-shadow:none;zoom:1!important}
-  .kertas>div,.kertas>figure{outline:none!important}
+  .kertas>div,.kertas>figure,.kertas .baris-gambar>figure{outline:none!important}
   .kertas .kosong-info{display:none}
   .kertas h2.aks-teks,.kertas h3.aks-teks{break-after:avoid}
 }
@@ -410,7 +413,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     <h3>Tabel</h3>
     <p>Klik <b>Tambah → Tabel</b>. Isi tiap sel dalam huruf Latin. Tekan Enter untuk turun ke baris berikutnya; di baris terakhir, Enter menambah baris baru. Tombol <b>+ Baris</b>, <b>+ Kolom</b>, <b>− Baris</b>, dan <b>− Kolom</b> bekerja di sel yang sedang diisi. Baris pertama bisa dijadikan judul kolom. Klik <b>Pas isi</b> di atas sebuah kolom agar lebarnya mengikuti isinya, misalnya kolom <i>No.</i>; kolom lain mengisi sisa lebar halaman. <b>Sesuai isi</b> dan <b>Selebar kertas</b> mengatur semua kolom sekaligus.</p>
     <h3>Gambar</h3>
-    <p>Klik <b>Tambah → Gambar</b>, seret gambar ke kolom tulis, atau tempel (Ctrl/⌘ + V). Lebar, posisi, dan keterangannya bisa diatur.</p>
+    <p>Klik <b>Tambah → Gambar</b>, seret gambar ke kolom tulis, atau tempel (Ctrl/⌘ + V). Lebar, posisi, dan keterangannya bisa diatur. Gambar berurutan yang lebarnya muat dalam satu baris (misalnya 50% + 50%, atau 25% + 75%) diletakkan berdampingan; sisipkan paragraf kosong di antaranya bila ingin bertumpuk.</p>
     <h3>Menyimpan</h3>
     <p>Dokumen tersimpan otomatis <b>di perangkat ini saja</b> dan tidak dikirim ke mana pun. Untuk cadangan atau pindah perangkat, pakai <b>Dokumen → Simpan ke berkas</b>, lalu <b>Buka dari berkas</b> di perangkat lain.</p>
     <h3>Mencetak dan PDF</h3>
@@ -518,13 +521,27 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
   const gambarKertas = () => {
     const s = dok.setelan; let h = '';
     kertas.style.setProperty('--ukuran', s.ukuran + 'pt'); kertas.dataset.rata = s.rata;
+    // Gambar berurutan yang lebarnya muat dalam satu baris (misalnya 50% + 50%) diletakkan berdampingan
+    let baris = [], lebarBaris = 0;
+    const tutupBaris = () => {
+      if (baris.length === 1) h += baris[0].html;
+      else if (baris.length > 1) {
+        const n = baris.length, kurang = (4 * (n - 1) / n).toFixed(2), rata = ['kiri', 'kanan'].find(x => baris.every(g => g.rata === x)) || 'tengah';
+        h += `<section class="baris-gambar ${rata}">` + baris.map(g => g.html.replace(/style="width:(\d+)%"/, (m, l) => `style="width:calc(${l}% - ${kurang}mm)"`)).join('') + '</section>';
+      }
+      baris = []; lebarBaris = 0;
+    };
     for (const b of dok.blok) {
       const sel = b.id === fokusId ? ' dipilih' : '';
+      if (b.jenis !== 'gambar') tutupBaris();
       if (b.jenis === 'gambar') {
         if (!b.gambar) continue;
         const ket = (b.ket || '').trim();
-        h += `<figure data-id="${b.id}" class="b-gambar ${b.rata || 'tengah'}${sel}" style="width:${b.lebar || 100}%"><img src="${url(b.gambar)}" alt="${esc(ket)}">`
+        const fig = `<figure data-id="${b.id}" class="b-gambar ${b.rata || 'tengah'}${sel}" style="width:${b.lebar || 100}%"><img src="${url(b.gambar)}" alt="${esc(ket)}">`
           + (ket ? `<figcaption><span class="aks-teks">${fAks(ket)}</span>${s.latin ? `<span class="lat" lang="jv-Latn">${fLat(ket)}</span>` : ''}</figcaption>` : '') + '</figure>';
+        const l = b.lebar || 100;
+        if (lebarBaris + l > 100) tutupBaris();
+        baris.push({ html: fig, rata: b.rata || 'tengah' }); lebarBaris += l;
         continue;
       }
       if (b.jenis === 'tabel') {
@@ -536,6 +553,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
       const tag = { judul: 'h2', subjudul: 'h3', paragraf: 'p' }[b.jenis];
       h += `<div data-id="${b.id}" class="b-${b.jenis}${sel}"${gayaUkuran(b)}><${tag} class="aks-teks">${fAks(b.teks)}</${tag}>${s.latin ? `<p class="lat" lang="jv-Latn">${fLat(b.teks)}</p>` : ''}</div>`;
     }
+    tutupBaris();
     kertas.innerHTML = dok.blok.some(adaIsi) ? h : '<p class="kosong-info">Kertas masih kosong. Mulailah menulis di kolom Tulis.</p>';
     pasKertas();
   };
