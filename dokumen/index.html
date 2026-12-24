@@ -315,6 +315,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
         <hr>
         <button type="button" class="item" id="dok-bantuan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 17.2v.01"/></svg><span>Cara memakai</span></button>
         <button type="button" class="item" id="dok-salin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Salin teks aksara<small>Untuk ditempel ke Word, WhatsApp, dll.</small></span></button>
+        <button type="button" class="item" id="dok-gambar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg><span>Simpan sebagai gambar<small>PNG per halaman, untuk WhatsApp atau Instagram</small></span></button>
       </div>
     </details>
     <details class="turun" id="menu-atur">
@@ -973,6 +974,152 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     window.lacak = (n, p) => gtag('event', n, p);
   }
 })();
+</script>
+<script>
+{
+  // ---------- Simpan sebagai gambar: kertas digambar ulang ke kanvas, dipenggal per halaman A4 ----------
+  // Tata letak diambil dari salinan kertas di luar layar (posisi tiap baris dan kata dari browser sendiri),
+  // lalu teks, gambar, latar, dan garis tepi dilukis ulang. Halaman dipenggal di antara baris, tidak memotong teks.
+  const $ = id => document.getElementById(id);
+  const kabar = (teks, aksi, f) => {
+    const p = $('pesan'), a = $('pesan-aksi');
+    $('pesan-teks').textContent = teks; a.hidden = !aksi; a.textContent = aksi || '';
+    a.onclick = () => { f?.(); p.classList.remove('tampil'); };
+    p.classList.add('tampil'); clearTimeout(kabar.t); kabar.t = setTimeout(() => p.classList.remove('tampil'), aksi ? 12000 : 4000);
+  };
+  const SKALA = 2;
+  const kata = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const pecahHuruf = t => kata ? [...kata.segment(t)].map(s => s.index) : [...t].reduce((a, c, i, arr) => (a.push(i ? a[i - 1] + arr[i - 1].length : 0), a), []);
+  const nol = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+
+  // Kumpulkan perintah lukis dari salinan kertas
+  function kumpulkan(k) {
+    const dasar = k.getBoundingClientRect(), ops = [], blok = [], r = document.createRange();
+    const kotak = b => ({ x: b.left - dasar.left, y: b.top - dasar.top, w: b.width, h: b.height });
+    for (const el of k.querySelectorAll('*')) {
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const b = kotak(el.getBoundingClientRect()); if (!b.w || !b.h) continue;
+      if (!nol(cs.backgroundColor)) ops.push({ j: 'latar', ...b, warna: cs.backgroundColor, sudut: parseFloat(cs.borderTopLeftRadius) || 0 });
+      for (const [sisi, x, y, w, h] of [['Top', b.x, b.y, b.w, 0], ['Bottom', b.x, b.y + b.h, b.w, 0], ['Left', b.x, b.y, 0, b.h], ['Right', b.x + b.w, b.y, 0, b.h]]) {
+        const t = parseFloat(cs[`border${sisi}Width`]); if (!t || cs[`border${sisi}Style`] === 'none' || nol(cs[`border${sisi}Color`])) continue;
+        ops.push({ j: 'latar', x: sisi === 'Right' ? x - t : x, y: sisi === 'Bottom' ? y - t : y, w: w || t, h: h || t, warna: cs[`border${sisi}Color`] });
+      }
+      if (el.tagName === 'IMG' && el.complete && el.naturalWidth) { ops.push({ j: 'img', el, ...b }); blok.push([b.y, b.y + b.h]); }
+      if (el.tagName === 'TR') blok.push([b.y, b.y + b.h]);
+    }
+    const jalan = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
+    for (let n; (n = jalan.nextNode());) {
+      const t = n.data; if (!t.trim()) continue;
+      const el = n.parentElement, cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const garis = /underline/.test(cs.textDecorationLine) ? { tebal: parseFloat(cs.textDecorationThickness) || 1, jarak: parseFloat(cs.fontSize) * 0.18 } : null;
+      const awal = pecahHuruf(t); awal.push(t.length);
+      const atas = i => { r.setStart(n, awal[i]); r.setEnd(n, awal[i + 1]); const q = r.getClientRects(); return q.length ? q[0].top : NaN; };
+      // Pisahkan per baris: cari huruf terakhir yang masih sebaris (pencarian biner)
+      for (let i = 0, akhir = awal.length - 1; i < akhir;) {
+        const y = atas(i); let lo = i, hi = akhir - 1;
+        while (lo < hi) { const m = (lo + hi + 1) >> 1; Math.abs(atas(m) - y) < 2 ? (lo = m) : (hi = m - 1); }
+        // Dalam satu baris, lukis per kata supaya rata kiri-kanan (justify) tetap tepat
+        const baris = t.slice(awal[i], awal[lo + 1]);
+        for (const m of baris.matchAll(/\S+/g)) {
+          r.setStart(n, awal[i] + m.index); r.setEnd(n, awal[i] + m.index + m[0].length);
+          const q = [...r.getClientRects()].filter(x => x.width || x.height); if (!q.length) continue;
+          const b = kotak({ left: Math.min(...q.map(x => x.left)), top: Math.min(...q.map(x => x.top)), width: Math.max(...q.map(x => x.right)) - Math.min(...q.map(x => x.left)), height: Math.max(...q.map(x => x.bottom)) - Math.min(...q.map(x => x.top)) });
+          ops.push({ j: 'teks', teks: m[0], font, warna: cs.color, garis, ...b }); blok.push([b.y, b.y + b.h]);
+        }
+        i = lo + 1;
+      }
+    }
+    return { ops, blok, lebar: dasar.width, tepi: parseFloat(getComputedStyle(k).paddingTop) || 0 };
+  }
+
+  // Tentukan potongan halaman: tinggi isi per halaman = tinggi A4 dikurangi tepi atas-bawah
+  function penggal({ blok, lebar, tepi }) {
+    const tinggi = lebar * 297 / 210, isi = tinggi - 2 * tepi, bawah = Math.max(tepi, ...blok.map(b => b[1]));
+    const hal = []; let y0 = tepi;
+    while (y0 < bawah - 0.5 && hal.length < 300) {
+      let p = y0 + isi;
+      if (p < bawah) {
+        for (let ubah = true; ubah;) { ubah = false; for (const [a, z] of blok) if (a < p - 0.5 && z > p + 0.5) { p = a; ubah = true; } }
+        if (p <= y0 + 1) p = y0 + isi;   // satu bagian lebih tinggi dari halaman: terpaksa dipotong
+      } else p = bawah;
+      hal.push([y0, p]);
+      const lanjut = blok.filter(b => b[0] >= p - 0.5).map(b => b[0]);
+      y0 = lanjut.length ? Math.min(...lanjut) : bawah;
+    }
+    return { hal: hal.length ? hal : [[tepi, tepi]], tinggi };
+  }
+
+  function lukis(data, [y0, y1], tinggi) {
+    const c = document.createElement('canvas'); c.width = Math.round(data.lebar * SKALA); c.height = Math.round(tinggi * SKALA);
+    const x = c.getContext('2d'); x.scale(SKALA, SKALA);
+    x.fillStyle = '#fff'; x.fillRect(0, 0, data.lebar, tinggi);
+    x.save(); x.beginPath(); x.rect(0, data.tepi, data.lebar, y1 - y0 + 1); x.clip(); x.translate(0, data.tepi - y0);
+    for (const o of data.ops) {
+      if (o.y + o.h < y0 - 1 || o.y > y1 + 1) continue;
+      if (o.j === 'latar') { x.fillStyle = o.warna; if (o.sudut && x.roundRect) { x.beginPath(); x.roundRect(o.x, o.y, o.w, o.h, o.sudut); x.fill(); } else x.fillRect(o.x, o.y, o.w, o.h); }
+      else if (o.j === 'img') x.drawImage(o.el, o.x, o.y, o.w, o.h);
+      else {
+        x.font = o.font; x.fillStyle = o.warna; x.textBaseline = 'alphabetic';
+        const m = x.measureText(o.teks), turun = m.fontBoundingBoxDescent ?? o.h * 0.22, dasar = o.y + o.h - turun;
+        x.fillText(o.teks, o.x, dasar);
+        if (o.garis) x.fillRect(o.x, dasar + o.garis.jarak, o.w, o.garis.tebal);
+      }
+    }
+    x.restore();
+    return new Promise(r => c.toBlob(r, 'image/png'));
+  }
+
+  // ZIP sederhana tanpa kompresi (PNG sudah terkompresi) untuk banyak halaman
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function zip(berkas) {
+    const bag = [], pusat = []; let off = 0;
+    for (const f of berkas) {
+      const d = new Uint8Array(await f.arrayBuffer()), n = new TextEncoder().encode(f.name), c = crc32(d);
+      const h = new DataView(new ArrayBuffer(30)); [[0, 0x04034b50, 4], [4, 20, 2], [14, c, 4], [18, d.length, 4], [22, d.length, 4], [26, n.length, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+      const p = new DataView(new ArrayBuffer(46)); [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [16, c, 4], [20, d.length, 4], [24, d.length, 4], [28, n.length, 2], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? p.setUint32(o, v, true) : p.setUint16(o, v, true));
+      bag.push(h, n, d); pusat.push(p, n); off += 30 + n.length + d.length;
+    }
+    const ukuran = pusat.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [8, berkas.length, 2], [10, berkas.length, 2], [12, ukuran, 4], [16, off, 4]].forEach(([o, v, s]) => s === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true));
+    return new Blob([...bag, ...pusat, e], { type: 'application/zip' });
+  }
+  const unduh = (blob, nama) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const namaDasar = () => ($('judul-dok').value || 'dokumen').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 60) || 'dokumen';
+  const sentuh = matchMedia('(pointer: coarse)').matches;
+
+  let sibuk = false;
+  $('dok-gambar')?.addEventListener('click', async () => {
+    if (sibuk) return;
+    const asli = $('kertas');
+    if (!asli.querySelector('[data-id]')) { kabar('Kertas masih kosong. Tulis dulu, lalu simpan sebagai gambar.'); return; }
+    sibuk = true; $('menu-dok').open = false; kabar('Membuat gambar…');
+    const wadah = document.createElement('div');
+    wadah.style.cssText = 'position:fixed;left:-10000px;top:0;pointer-events:none;contain:layout';
+    const k = asli.cloneNode(true); k.removeAttribute('id'); k.style.zoom = ''; k.style.boxShadow = 'none';
+    k.querySelectorAll('.dipilih').forEach(e => e.classList.remove('dipilih'));
+    wadah.appendChild(k); document.body.appendChild(wadah);
+    try {
+      await document.fonts?.ready;
+      await Promise.all([...k.querySelectorAll('img')].map(i => i.decode?.().catch(() => {})));
+      const data = kumpulkan(k), { hal, tinggi } = penggal(data), nama = namaDasar(), berkas = [];
+      for (let i = 0; i < hal.length; i++) {
+        if (hal.length > 1) kabar(`Membuat gambar… halaman ${i + 1} dari ${hal.length}`);
+        await new Promise(r => setTimeout(r));
+        berkas.push(new File([await lukis(data, hal[i], tinggi)], hal.length > 1 ? `${nama}-hal-${i + 1}.png` : `${nama}.png`, { type: 'image/png' }));
+      }
+      window.lacak?.('dokumen_gambar', { halaman: berkas.length });
+      const bagikan = () => navigator.share({ files: berkas, title: $('judul-dok').value }).catch(e => { if (e.name !== 'AbortError') kabar('Menu berbagi tidak bisa dibuka.'); });
+      if (sentuh && navigator.canShare?.({ files: berkas })) {
+        try { await navigator.share({ files: berkas, title: $('judul-dok').value }); }
+        catch (e) { if (e.name === 'NotAllowedError') kabar(`Gambar siap (${berkas.length} halaman).`, 'Bagikan', bagikan); else if (e.name !== 'AbortError') kabar('Menu berbagi tidak bisa dibuka.'); }
+      } else if (berkas.length === 1) { unduh(berkas[0], berkas[0].name); kabar('Gambar disimpan ke folder unduhan.'); }
+      else { unduh(await zip(berkas), `${nama}-gambar.zip`); kabar(`${berkas.length} halaman disimpan sebagai gambar dalam satu berkas ZIP.`); }
+    } catch (e) { console.error(e); kabar('Gagal membuat gambar.'); }
+    finally { wadah.remove(); sibuk = false; }
+  });
+}
 </script>
 </body>
 </html>
