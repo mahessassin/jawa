@@ -348,8 +348,8 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
         <button type="button" class="tbl" data-format="tautan" title="Tautan (Ctrl/⌘ + K)" aria-label="Sisipkan tautan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
       </div>
       <div class="seg seg-mati" role="group" aria-label="Spasi antarkata"><button type="button" data-atur="spasi" data-nilai="0" title="Tulisan baku: kata disambung tanpa spasi, konsonan akhir kata disambung pasangan">Tanpa spasi</button><button type="button" data-atur="spasi" data-nilai="1" title="Kata dipisah spasi agar mudah dibaca">Berspasi</button></div>
-      <div class="papan" id="papan" role="group" aria-label="Sisipkan huruf"><button type="button" data-h="é" title="taling (ketik è juga bisa)" aria-label="Sisipkan é, taling">é</button><button type="button" data-h="^" class="tanda" title="Tanda aksara murda atau swara: letakkan di depan kata, misalnya ^Prabu" aria-label="Sisipkan tanda ^ untuk aksara murda atau swara">^ murda/swara</button></div>
-      <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗.</p>
+      <div class="papan" id="papan" role="group" aria-label="Sisipkan huruf"><button type="button" data-h="é" title="taling (ketik .e atau è juga bisa)" aria-label="Sisipkan é, taling">é</button><button type="button" data-h="^" class="tanda" title="Tanda aksara murda atau swara: letakkan di depan kata, misalnya ^Prabu" aria-label="Sisipkan tanda ^ untuk aksara murda atau swara">^ murda/swara</button></div>
+      <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik .e atau è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗.</p>
     </div>
     <div id="daftar"></div>
     <div class="tambah">
@@ -395,7 +395,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     <h3>Menulis</h3>
     <p>Ketik dalam huruf Latin di kolom <b>Tulis</b>. Hasilnya langsung tampil dalam aksara Jawa di kertas. Klik bagian mana pun di kertas untuk menyuntingnya.</p>
     <ul>
-      <li><b>e</b> dibaca pepet seperti pada <i>sega</i>, <b>é</b> taling seperti pada <i>saté</i>, dan <b>o</b> ditulis dengan taling tarung. Untuk é, pakai tombol <b>é</b> atau ketik è.</li>
+      <li><b>e</b> dibaca pepet seperti pada <i>sega</i>, <b>é</b> taling seperti pada <i>saté</i>, dan <b>o</b> ditulis dengan taling tarung. Untuk é, pakai tombol <b>é</b> atau ketik .e atau è.</li>
       <li>Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <i>gedhé</i>, <i>thukul</i>. Pasangan, cakra, keret, layar, cecak, dan wignyan ditulis otomatis: <i>sastra</i> → <span class="aks" data-aks="sastra"></span>.</li>
       <li>Beri tanda <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b> → <span class="aks" data-aks="^Prabu"></span>, <b>^Indonésia</b> → <span class="aks" data-aks="^Indonésia"></span>.</li>
       <li>Koma menjadi pada lingsa <span class="aks" data-aks=","></span> dan titik menjadi pada lungsi <span class="aks" data-aks="."></span>. Angka ditulis dengan angka Jawa yang diapit pada pangkat: 2026 → <span class="aks" data-aks="2026"></span>.</li>
@@ -630,8 +630,13 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
   };
   $('berkas-gbr').addEventListener('change', e => { const f = e.target.files[0]; if (f) pasangGambar(f, targetGbr); });
 
-  // Ketik: è otomatis menjadi é (bunyi é)
-  const betulkanE = el => { if (!el.value.includes('è')) return; const p = el.selectionStart; el.value = el.value.replace(/è/g, 'é'); el.setSelectionRange(p, p); };
+  // Ketik: è dan .e otomatis menjadi é (bunyi é), kursor tetap di tempatnya
+  const betulkanE = el => {
+    const v = el.value; if (!/[èÈ]|\.[eE]/.test(v)) return;
+    const f = t => t.replace(/è/g, 'é').replace(/È/g, 'É').replace(/(^|[\s\p{L}'"(^])\.([eE])/gu, (m, a, b) => a + (b === 'E' ? 'É' : 'é'));
+    const baru = f(v); if (baru === v) return;
+    const p = f(v.slice(0, el.selectionStart)).length; el.value = baru; el.setSelectionRange(p, p);
+  };
   daftar.addEventListener('input', e => {
     const t = e.target, b = blokDari(t); if (!b) return;
     if (t.dataset.aksi === 'teks') {

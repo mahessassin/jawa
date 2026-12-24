@@ -39,6 +39,7 @@
 
   function siapkan(teks) {
     return teks.normalize('NFC').toLowerCase()
+      .replace(/(?<=^|[\s\p{L}'^])\.e/gu, 'é')   // .e = é (taling), pintasan untuk keyboard tanpa é
       .replace(/[èëê]/g, m => (m === 'è' ? 'é' : 'e'))
       .replace(/x/g, 'ks');
   }

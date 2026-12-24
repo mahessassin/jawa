@@ -117,7 +117,7 @@
      "name": "Bagaimana menulis e, é, dan o dalam aksara Jawa?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Huruf e (pepet) ditulis dengan sandhangan pepet, é (taling) dengan taling, dan o dengan taling tarung. Di alat ini, ketik é dengan tombol Sisipkan é, atau ketik è yang otomatis menjadi é. Huruf a yang dibaca o, seperti pada kata lara, tetap ditulis a."
+      "text": "Huruf e (pepet) ditulis dengan sandhangan pepet, é (taling) dengan taling, dan o dengan taling tarung. Di alat ini, ketik é dengan tombol Sisipkan é, atau ketik .e atau è yang otomatis menjadi é. Huruf a yang dibaca o, seperti pada kata lara, tetap ditulis a."
      }
     },
     {
@@ -685,7 +685,7 @@ Alon-alon waton kelakon.</textarea>
       </div>
       <div class="row contoh" id="contoh" aria-label="Contoh"></div>
       <p class="cat hanya-balik">Tempel tulisan aksara Jawa di sini. Aksara murda dan aksara swara juga dibaca.</p>
-      <p class="cat hanya-maju">e = pepet, é = taling (ketik è juga bisa), o = taling tarung. Vokal di awal kata ditulis dengan ha. Untuk aksara murda atau swara, beri tanda <b>^</b> di depan kata atau klik <b>Murda/swara</b>: <b>^Prabu</b> → <span class="aks">ꦦꦿꦧꦸ</span>, <b>^Indonésia</b> → <span class="aks">ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ</span>. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <b>gedhé</b>, <b>thukul</b>. Koma dan titik menjadi pada lingsa <span class="aks">꧈</span> dan pada lungsi <span class="aks">꧉</span>.</p>
+      <p class="cat hanya-maju">e = pepet, é = taling (ketik .e atau è juga bisa), o = taling tarung. Vokal di awal kata ditulis dengan ha. Untuk aksara murda atau swara, beri tanda <b>^</b> di depan kata atau klik <b>Murda/swara</b>: <b>^Prabu</b> → <span class="aks">ꦦꦿꦧꦸ</span>, <b>^Indonésia</b> → <span class="aks">ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ</span>. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <b>gedhé</b>, <b>thukul</b>. Koma dan titik menjadi pada lingsa <span class="aks">꧈</span> dan pada lungsi <span class="aks">꧉</span>.</p>
     </div>
     <div class="kolom">
       <div class="lbl lbl-hasil"><span><span id="lbl-kanan">Aksara Jawa</span> <span class="aks hanya-maju" aria-hidden="true">ꦲꦏ꧀ꦱꦫ ꦗꦮ</span></span>
@@ -953,7 +953,7 @@ Alon-alon waton kelakon.</textarea>
     </details>
     <details>
       <summary><h3>Bagaimana menulis e, é, dan o dalam aksara Jawa?</h3></summary>
-      <p>Huruf <b>e</b> (pepet) ditulis dengan pepet <span class="aks" lang="jv-Java">ꦏꦼ</span>, <b>é</b> (taling) dengan taling <span class="aks" lang="jv-Java">ꦏꦺ</span>, dan <b>o</b> dengan taling tarung <span class="aks" lang="jv-Java">ꦏꦺꦴ</span>. Di alat ini, ketik é dengan tombol <b>Sisipkan é</b>, atau ketik è yang otomatis menjadi é. Huruf a yang dibaca o, seperti pada kata <i>lara</i>, tetap ditulis a.</p>
+      <p>Huruf <b>e</b> (pepet) ditulis dengan pepet <span class="aks" lang="jv-Java">ꦏꦼ</span>, <b>é</b> (taling) dengan taling <span class="aks" lang="jv-Java">ꦏꦺ</span>, dan <b>o</b> dengan taling tarung <span class="aks" lang="jv-Java">ꦏꦺꦴ</span>. Di alat ini, ketik é dengan tombol <b>Sisipkan é</b>, atau ketik .e atau è yang otomatis menjadi é. Huruf a yang dibaca o, seperti pada kata <i>lara</i>, tetap ditulis a.</p>
     </details>
     <details>
       <summary><h3>Kenapa aksara Jawa tampil kotak-kotak atau pasangannya berantakan?</h3></summary>
@@ -1144,12 +1144,13 @@ Alon-alon waton kelakon.</textarea>
   $('m-spasi').addEventListener('click', () => setSpasi(true));
   $('m-rapat').addEventListener('click', () => setSpasi(false));
   $('ukuran').addEventListener('input', e => { setUkuran(e.target.value); simpan('ukuran-2', e.target.value); });
-  // è otomatis menjadi é, kursor tetap di tempatnya
+  // è dan .e otomatis menjadi é, kursor tetap di tempatnya
   const ganti_e = el => {
-    if (!/[èÈ]/.test(el.value)) return;
-    const a = el.selectionStart, b = el.selectionEnd;
-    el.value = el.value.replace(/è/g, 'é').replace(/È/g, 'É');
-    el.setSelectionRange(a, b);
+    const v = el.value; if (!/[èÈ]|\.[eE]/.test(v)) return;
+    const f = t => t.replace(/è/g, 'é').replace(/È/g, 'É').replace(/(^|[\s\p{L}'"(^])\.([eE])/gu, (m, a, b) => a + (b === 'E' ? 'É' : 'é'));
+    const baru = f(v); if (baru === v) return;
+    const a = f(v.slice(0, el.selectionStart)).length, b = f(v.slice(0, el.selectionEnd)).length;
+    el.value = baru; el.setSelectionRange(a, b);
   };
   window.gantiE = ganti_e;
   latin.addEventListener('input', () => { if (arah === 'maju') ganti_e(latin); tulis(); });
