@@ -210,7 +210,9 @@ footer .aks{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
 a.traktir{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:10;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgb(0 0 0/.12);font:600 14px var(--sans);text-decoration:none;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .3s,visibility .3s}
 a.traktir.tampil{opacity:1;visibility:visible;transform:none}
 a.traktir:hover{border-color:var(--aksen);color:var(--aksen)}
-a.traktir svg{flex:none;color:var(--aksen)}
+a.traktir svg{flex:none;color:var(--aksen);width:22px;height:22px}
+a.traktir span{font-size:13px;line-height:1.3;padding:7px 0}
+
 @media (max-width:640px){a.traktir{width:52px;height:52px;padding:0;justify-content:center}a.traktir svg{width:22px;height:22px}a.traktir span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){a.traktir{transition:none}}
 @media print{a.traktir{display:none}}
