@@ -27,6 +27,10 @@
   const PANGKON = '꧀', ZWNJ = '\u200C';
   const ANGKA = '꧐꧑꧒꧓꧔꧕꧖꧗꧘꧙', PANGKAT = '꧇';
   const LINGSA = '꧈', LUNGSI = '꧉';
+  const RANGKEP = 'ꧏ';                             // pangrangkep, tanda kata ulang (seperti ٢ dalam Pegon)
+  const RERENGGAN = { '{': '꧁', '}': '꧂' };         // rerenggan kiwa dan tengen, hiasan pembuka dan penutup
+  const PADA = { '꧁': 'rerenggan kiwa', '꧂': 'rerenggan tengen', '꧃': 'pada andhap', '꧄': 'pada madya', '꧅': 'pada luhur', '꧆': 'pada windu',
+    '꧇': 'pada pangkat', '꧊': 'pada adeg', '꧋': 'pada adeg-adeg', '꧌': 'pada piseleh', '꧍': 'pada piseleh walikan', '꧞': 'pada tirta tumetes', '꧟': 'pada isen-isen', 'ꧏ': 'pangrangkep' };
   const AKSARA_SWARA = { a: 'ꦄ', i: 'ꦆ', u: 'ꦈ', 'é': 'ꦌ', o: 'ꦎ' };
   const MURDA = { n: 'ꦟ', c: 'ꦖ', k: 'ꦑ', t: 'ꦡ', s: 'ꦯ', p: 'ꦦ', ny: 'ꦘ', g: 'ꦓ', b: 'ꦨ' };
 
@@ -48,8 +52,12 @@
   // Bagian yang bukan huruf (spasi, tanda baca) mendapat k = ''.
   // pasangan: true = gugus konsonan memakai pasangan, false = pangkon
   // spasi: false = tulisan tradisional tanpa spasi; konsonan akhir kata disambung pasangan ke kata berikutnya
-  function analisis(teks, { pasangan = true, spasi = true } = {}) {
-    let t = siapkan(teks).match(TOKEN) || [];
+  // ulang: true = kata ulang ditulis sekali lalu pangrangkep: bocah-bocah → ꦧꦺꦴꦕꦃꧏ
+  function analisis(teks, { pasangan = true, spasi = true, ulang = false } = {}) {
+    let s0 = siapkan(teks);
+    const kataUlang = [];
+    if (ulang) s0 = s0.replace(/(?<![\p{L}^])(\^?)(\p{L}+)-\1?\2(?!\p{L})/gu, (m, c, w) => { kataUlang.push(w); return c + w + RANGKEP; });
+    let t = s0.match(TOKEN) || [];
     // awal[i] = token ke-i membuka kata baru sesudah spasi yang dihapus
     let awal = [];
     if (!spasi) {
@@ -128,6 +136,12 @@
         seg.push({ a: LINGSA, l: x, k: ['pada lingsa'] });
       } else if (x === '.') {
         seg.push({ a: LUNGSI, l: x, k: ['pada lungsi'] });
+      } else if (x === RANGKEP) {
+        seg.push({ a: RANGKEP, l: '-' + (kataUlang.shift() || ''), k: ['pangrangkep (kata ulang)'] });
+      } else if (x in RERENGGAN) {
+        seg.push({ a: RERENGGAN[x], l: x, k: [PADA[RERENGGAN[x]]] });
+      } else if (x in PADA) {
+        seg.push({ a: x, l: '', k: [PADA[x]] });
       } else if (x !== "'") {
         seg.push({ a: x, l: x, k: [] });
       }
@@ -174,7 +188,8 @@
       else if (ANGKA.includes(c)) { tutup(); out += ANGKA.indexOf(c); }
       else if (c === LINGSA) { tutup(); out += ','; }
       else if (c === LUNGSI) { tutup(); out += '.'; }
-      else if (c === ZWNJ || c === '꧋' || c === '꧌' || c === '꧍') { tutup(); }
+      else if (c === RANGKEP) { tutup(); const w = out.match(/(\p{L}+)$/u); if (w) out += '-' + w[1]; }   // ꦧꦺꦴꦕꦃꧏ → bocah-bocah
+      else if (c === ZWNJ || c in PADA) { tutup(); }   // hiasan dan pada tanpa bacaan Latin
       else { tutup(); out += c; }
     }
     tutup();
@@ -191,6 +206,6 @@
     hakCipta: '© 2026 Mahesa Muhammad Elba'
   });
 
-  root.AksaraJawa = { alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, AKSARA_SWARA, TENTANG };
+  root.AksaraJawa = { alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, AKSARA_SWARA, PADA, RANGKEP, TENTANG };
   if (typeof module !== 'undefined') module.exports = root.AksaraJawa;
 })(typeof window !== 'undefined' ? window : globalThis);

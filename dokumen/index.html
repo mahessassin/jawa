@@ -52,6 +52,7 @@ a.traktir svg{flex:none;color:var(--aksen)}
 .papan button{min-width:32px;min-height:32px;padding:0 7px;border-radius:9px;border:1px solid var(--line);background:var(--hover);color:var(--aksen);font:400 18px/1 var(--serif);cursor:pointer}
 .papan button:hover{border-color:var(--aksen)}
 .papan button.tanda{font:500 13px var(--sans);padding:0 10px}
+.papan button.aks{font:400 20px/1 'Aksara Jawa','Noto Sans Javanese',sans-serif;color:var(--ink);padding:0 8px}
 
 /* ---------- Kerangka aplikasi layar penuh ---------- */
 html,body{height:100%}
@@ -330,6 +331,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
           <div class="seg" role="group" aria-label="Perataan paragraf"><button type="button" data-atur="rata" data-nilai="kiri">Kiri</button><button type="button" data-atur="rata" data-nilai="tengah">Tengah</button><button type="button" data-atur="rata" data-nilai="kanan">Kanan</button><button type="button" data-atur="rata" data-nilai="rata">Rata kiri-kanan</button></div></div>
         <hr>
         <div class="baris"><label class="cek"><input type="checkbox" id="atur-latin"> Tampilkan tulisan Latin di bawah aksara</label></div>
+        <div class="baris"><label class="cek"><input type="checkbox" id="atur-ulang"> Tulis kata ulang dengan pangrangkep <span class="aks">ꧏ</span> (bocah-bocah → <span class="aks">ꦧꦺꦴꦕꦃꧏ</span>)</label></div>
       </div>
     </details>
     <button type="button" class="tbl" id="bantuan-buka" aria-label="Bantuan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 17.2v.01"/></svg></button>
@@ -352,8 +354,8 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
         <button type="button" class="tbl" data-format="tautan" title="Tautan (Ctrl/⌘ + K)" aria-label="Sisipkan tautan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
       </div>
       <div class="seg seg-mati" role="group" aria-label="Spasi antarkata"><button type="button" data-atur="spasi" data-nilai="0" title="Tulisan baku: kata disambung tanpa spasi, konsonan akhir kata disambung pasangan">Tanpa spasi</button><button type="button" data-atur="spasi" data-nilai="1" title="Kata dipisah spasi agar mudah dibaca">Berspasi</button></div>
-      <div class="papan" id="papan" role="group" aria-label="Sisipkan huruf"><button type="button" data-h="é" title="taling (ketik .e atau è juga bisa)" aria-label="Sisipkan é, taling">é</button><button type="button" data-h="^" class="tanda" title="Tanda aksara murda atau swara: letakkan di depan kata, misalnya ^Prabu" aria-label="Sisipkan tanda ^ untuk aksara murda atau swara">^ murda/swara</button></div>
-      <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik .e atau è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗.</p>
+      <div class="papan" id="papan" role="group" aria-label="Sisipkan huruf"><button type="button" data-h="é" title="taling (ketik .e atau è juga bisa)" aria-label="Sisipkan é, taling">é</button><button type="button" data-h="^" class="tanda" title="Tanda aksara murda atau swara: letakkan di depan kata, misalnya ^Prabu" aria-label="Sisipkan tanda ^ untuk aksara murda atau swara">^ murda/swara</button><button type="button" class="aks" data-h="{" title="rerenggan kiwa (atau ketik {)" aria-label="Sisipkan rerenggan kiwa (atau ketik {)">꧁</button><button type="button" class="aks" data-h="}" title="rerenggan tengen (atau ketik })" aria-label="Sisipkan rerenggan tengen (atau ketik })">꧂</button><button type="button" class="aks" data-h="꧅" title="pada luhur" aria-label="Sisipkan pada luhur">꧅</button><button type="button" class="aks" data-h="꧄" title="pada madya" aria-label="Sisipkan pada madya">꧄</button><button type="button" class="aks" data-h="꧃" title="pada andhap" aria-label="Sisipkan pada andhap">꧃</button><button type="button" class="aks" data-h="꧆" title="pada windu" aria-label="Sisipkan pada windu">꧆</button><button type="button" class="aks" data-h="꧊" title="pada adeg" aria-label="Sisipkan pada adeg">꧊</button><button type="button" class="aks" data-h="꧋" title="pada adeg-adeg" aria-label="Sisipkan pada adeg-adeg">꧋</button><button type="button" class="aks" data-h="꧞" title="pada tirta tumetes" aria-label="Sisipkan pada tirta tumetes">꧞</button><button type="button" class="aks" data-h="꧟" title="pada isen-isen" aria-label="Sisipkan pada isen-isen">꧟</button></div>
+      <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik .e atau è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗.</p>
     </div>
     <div id="daftar"></div>
     <div class="tambah">
@@ -431,11 +433,12 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
 (() => {
   const $ = id => document.getElementById(id);
   const { alihAksara } = window.AksaraJawa;
-  const latinRapi = t => t.replace(/\^/g, '');
+  // Latin di bawah aksara: tanpa ^, kurung rerenggan, dan tanda hiasan aksara
+  const latinRapi = t => t.replace(/[\^{}\uA9C1-\uA9CF\uA9DE\uA9DF]/g, '').replace(/ {2,}/g, ' ');
   const garis = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   // Tulisan tanpa spasi diberi titik potong tak terlihat (U+200B) di antara suku kata agar baris bisa dipotong
   // tanpa memisahkan pasangan (sesudah pangkon U+A9C0) dari konsonannya
-  const putus = t => t.replace(/(?<=[^\s\uA9C0\uA9C7\p{Nd}])(?=[\p{Lo}\p{Nd}])/gu, '\u200B');
+  const putus = t => t.replace(/(?<=[^\s\uA9C0\uA9C1\uA9C7\p{Nd}])(?=[\p{Lo}\p{Nd}])/gu, '\u200B');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const JENIS = { judul: 'Judul', subjudul: 'Subjudul', paragraf: 'Paragraf', daftar: 'Daftar butir', nomor: 'Daftar nomor' };
@@ -445,7 +448,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
   const tabelBaru = () => ({ sel: [['', '', ''], ['', '', ''], ['', '', '']], kepala: true });
   const pasDari = b => b.sel[0].map((_, i) => !!(b.pas && b.pas[i]));
   const adaIsi = b => b.jenis === 'gambar' ? !!b.gambar : b.jenis === 'tabel' ? b.sel.some(r => r.some(x => x.trim())) : !!b.teks.trim();
-  const SETELAN = { spasi: false, ukuran: 18, rata: 'kiri', latin: false };
+  const SETELAN = { spasi: false, ukuran: 18, rata: 'kiri', latin: false, ulang: false };
   const lacak = (n, d) => window.lacak?.(n, d);
   const IK = {
     naik: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
@@ -506,7 +509,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
 
   // ---------- Kertas (hasil aksara) ----------
   const kertas = $('kertas');
-  const aks = t => { const h = alihAksara(t, { pasangan: true, spasi: !!dok.setelan.spasi }); return garis(dok.setelan.spasi ? h : putus(h)); };
+  const aks = t => { const h = alihAksara(t, { pasangan: true, spasi: !!dok.setelan.spasi, ulang: !!dok.setelan.ulang }); return garis(dok.setelan.spasi ? h : putus(h)); };
   // Format: **tebal**, *miring*, [teks](alamat). Penanda diganti karakter khusus (U+E000–E003) yang dilewatkan mesin alih aksara.
   const RE_TAUTAN = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
   const tandai = t => t.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '\uE000$1\uE001').replace(/\*(?=[^\s*])([^*\n]*?[^\s*])\*/g, '\uE002$1\uE003');
@@ -834,7 +837,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     const s = dok.setelan;
     document.querySelectorAll('[data-atur]').forEach(b => { const k = b.dataset.atur, v = b.dataset.nilai;
       b.setAttribute('aria-pressed', k === 'spasi' ? String(!!s.spasi) === String(v === '1') : String(s[k]) === v); });
-    $('atur-latin').checked = !!s.latin;
+    $('atur-latin').checked = !!s.latin; $('atur-ulang').checked = !!s.ulang;
   };
   document.querySelectorAll('[data-atur]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.atur, v = b.dataset.nilai;
@@ -842,6 +845,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     sinkronAtur(); gambarKertas(); daftar.querySelectorAll('textarea').forEach(cuplik); simpan();
   }));
   $('atur-latin').addEventListener('change', e => { dok.setelan.latin = e.target.checked; gambarKertas(); simpan(); });
+  $('atur-ulang').addEventListener('change', e => { dok.setelan.ulang = e.target.checked; gambarKertas(); simpan(); });
 
   // ---------- Menu turun ----------
   const menu = [...document.querySelectorAll('details.turun')];
@@ -929,7 +933,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     } catch { pesan('Berkas ini bukan dokumen aksara Jawa yang dikenali.'); }
   });
   $('dok-salin').addEventListener('click', async () => {
-    const A = x => alihAksara(x, { pasangan: true, spasi: !!dok.setelan.spasi });
+    const A = x => alihAksara(x, { pasangan: true, spasi: !!dok.setelan.spasi, ulang: !!dok.setelan.ulang });
     const teks = dok.blok.filter(b => b.jenis !== 'gambar' && adaIsi(b)).map(b => b.jenis === 'tabel' ? b.sel.filter(r => r.some(x => x.trim())).map(r => r.map(x => A(polos(x))).join('\t')).join('\n') : LIST[b.jenis] ? butir(b.teks).map((x, i) => (b.jenis === 'nomor' ? A(String(i + 1)) : '•') + ' ' + A(polos(x))).join('\n') : A(polos(b.teks))).join('\n\n');
     if (!teks) { pesan('Belum ada teks untuk disalin.'); return; }
     try { await navigator.clipboard.writeText(teks); lacak('dokumen_salin'); pesan('Teks aksara disalin. Di Word, pakai font Noto Sans Javanese agar tampil benar.'); }

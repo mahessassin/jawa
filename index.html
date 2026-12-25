@@ -229,6 +229,20 @@ button.utama:hover{filter:brightness(1.08)}
 .contoh button{background:var(--hover);border:1px solid var(--line);padding:0 16px;min-height:40px;color:var(--ink);font-family:var(--serif);font-size:18px;box-shadow:0 1px 2px #3a271714}
 .contoh button:hover{background:var(--card);border-color:var(--aksen);color:var(--aksen)}
 .contoh button:active{transform:translateY(1px)}
+/* JAWA-SAJA */
+.papan-hias{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.papan-hias::before{content:'Tanda hiasan';width:100%;font-size:13px;letter-spacing:.04em;color:var(--soft)}
+.papan-hias button.aks{min-width:46px;min-height:42px;padding:0 12px;border-radius:12px;background:var(--hover);font-size:24px;font-weight:400;line-height:1}
+.papan-hias button.aks:hover{border-color:var(--aksen);color:var(--aksen)}
+.papan-hias .rangkep{min-height:42px;padding:0 14px;font-size:13px}
+.papan-hias .rangkep[aria-pressed=true]{background:var(--aksen);border-color:var(--aksen);color:var(--aksen-ink)}
+.papan-hias .rangkep .aks{font-size:20px;vertical-align:-2px}
+#g-hias-baris .aks{font-size:17px;line-height:1}
+.kartu[data-arah=maju] #latin{font-family:var(--serif),'Aksara Jawa',sans-serif}
+#g-src{font-family:var(--serif),'Aksara Jawa',sans-serif}
+@media (max-width:640px){.papan-hias{order:8}}
+.gb-panel.kosong #g-hias-baris{display:none}
+/* /JAWA-SAJA */
 .atur{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 28px;margin-top:10px}
 .atur label{font-size:13px;color:var(--soft)}
 input[type=range]{width:100%;height:36px;accent-color:var(--aksen)}
@@ -684,8 +698,9 @@ Alon-alon waton kelakon.</textarea>
         <button type="button" id="hapus">Kosongkan</button>
       </div>
       <div class="row contoh" id="contoh" aria-label="Contoh"></div>
+      <!-- JAWA-SAJA --><div class="papan-hias hanya-maju" id="papan-hias" role="group" aria-label="Sisipkan tanda hiasan"></div><!-- /JAWA-SAJA -->
       <p class="cat hanya-balik">Tempel tulisan aksara Jawa di sini. Aksara murda dan aksara swara juga dibaca.</p>
-      <p class="cat hanya-maju">e = pepet, é = taling (ketik .e atau è juga bisa), o = taling tarung. Vokal di awal kata ditulis dengan ha. Untuk aksara murda atau swara, beri tanda <b>^</b> di depan kata atau klik <b>Murda/swara</b>: <b>^Prabu</b> → <span class="aks">ꦦꦿꦧꦸ</span>, <b>^Indonésia</b> → <span class="aks">ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ</span>. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <b>gedhé</b>, <b>thukul</b>. Koma dan titik menjadi pada lingsa <span class="aks">꧈</span> dan pada lungsi <span class="aks">꧉</span>.</p>
+      <p class="cat hanya-maju">e = pepet, é = taling (ketik .e atau è juga bisa), o = taling tarung. Vokal di awal kata ditulis dengan ha. Untuk aksara murda atau swara, beri tanda <b>^</b> di depan kata atau klik <b>Murda/swara</b>: <b>^Prabu</b> → <span class="aks">ꦦꦿꦧꦸ</span>, <b>^Indonésia</b> → <span class="aks">ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ</span>. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <b>gedhé</b>, <b>thukul</b>. Koma dan titik menjadi pada lingsa <span class="aks">꧈</span> dan pada lungsi <span class="aks">꧉</span>.<!-- JAWA-SAJA --> Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>; tanda hiasan lain dan pangrangkep <span class="aks">ꧏ</span> untuk kata ulang ada di bawah Contoh.<!-- /JAWA-SAJA --></p>
     </div>
     <div class="kolom">
       <div class="lbl lbl-hasil"><span><span id="lbl-kanan">Aksara Jawa</span> <span class="aks hanya-maju" aria-hidden="true">ꦲꦏ꧀ꦱꦫ ꦗꦮ</span></span>
@@ -799,6 +814,7 @@ Alon-alon waton kelakon.</textarea>
           <button type="button" data-spasi="false">Tanpa spasi</button>
           <button type="button" data-spasi="true">Berspasi</button>
         </div>
+        <!-- JAWA-SAJA --><div class="seg" role="group" aria-label="Hiasan aksara" id="g-hias-baris"><button type="button" data-hias="hias" title="Apit tulisan dengan rerenggan">Bingkai <span class="aks">꧁ ꧂</span></button><button type="button" data-hias="ulang" title="Kata ulang ditulis sekali lalu pangrangkep">Pangrangkep <span class="aks">ꧏ</span></button></div><!-- /JAWA-SAJA -->
         </div>
       </fieldset>
 
@@ -931,6 +947,8 @@ Alon-alon waton kelakon.</textarea>
   <div class="grid" id="g-rekan"></div>
   <h3>Angka <span class="aks" aria-hidden="true">ꦲꦁꦏ</span><small>diapit pada pangkat ꧇ … ꧇</small></h3>
   <div class="grid" id="g-angka"></div>
+  <!-- JAWA-SAJA --><h3>Pada dan hiasan <span class="aks" aria-hidden="true">ꦥꦢ</span><small>tanda baca, tanda kata ulang, dan hiasan pembuka-penutup</small></h3>
+  <div class="grid" id="g-pada"></div><!-- /JAWA-SAJA -->
 </div></section>
 
 <section class="tanya" id="tanya"><div class="wrap">
@@ -959,6 +977,10 @@ Alon-alon waton kelakon.</textarea>
       <summary><h3>Kenapa aksara Jawa tampil kotak-kotak atau pasangannya berantakan?</h3></summary>
       <p>Perangkat belum punya font aksara Jawa, atau aplikasinya belum mendukung susunan pasangan. Pasang font aksara Jawa seperti <a href="https://fonts.google.com/noto/specimen/Noto+Sans+Javanese">Noto Sans Javanese</a>. Untuk dibagikan ke WhatsApp atau Instagram, jadikan gambar dengan <a href="#gambar">editor gambar</a>.</p>
     </details>
+    <!-- JAWA-SAJA --><details>
+      <summary><h3>Bagaimana menulis kata ulang dan hiasan seperti ꧁ ꧂?</h3></summary>
+      <p>Kata ulang seperti <i>bocah-bocah</i> bisa ditulis sekali lalu diberi <b>pangrangkep</b> <span class="aks" lang="jv-Java">ꧏ</span>: <span class="aks" lang="jv-Java">ꦧꦺꦴꦕꦃꧏ</span>. Nyalakan <b>Kata ulang dengan pangrangkep</b> di bawah kotak Latin. Rerenggan <span class="aks" lang="jv-Java">꧁ ꧂</span> adalah hiasan pembuka dan penutup: ketik <b>{</b> dan <b>}</b>, misalnya <b>{Aji Saka}</b> → <span class="aks" lang="jv-Java">꧁ꦲꦗꦶꦱꦏ꧂</span>. Pada luhur <span class="aks" lang="jv-Java">꧅</span>, pada madya <span class="aks" lang="jv-Java">꧄</span>, pada andhap <span class="aks" lang="jv-Java">꧃</span>, dan tanda hiasan lain bisa disisipkan dari tombol <b>Tanda hiasan</b>. Di pembuat gambar, pilih <b>Bingkai ꧁ ꧂</b> untuk mengapit tulisan dengan rerenggan.</p>
+    </details><!-- /JAWA-SAJA -->
     <details>
       <summary><h3>Apakah alih aksara Jawa ini gratis dan aman?</h3></summary>
       <p>Ya, gratis. Semua proses berjalan di browser, jadi teks yang diketik dan foto yang diunggah tidak dikirim ke server.</p>
@@ -1025,7 +1047,7 @@ Alon-alon waton kelakon.</textarea>
   const tulis = () => {
     if (arah === 'balik') { hasil.textContent = balik(latin.value); return; }
     // Setiap suku kata jadi <span> agar bisa diuraikan saat disorot
-    hasil.replaceChildren(...analisis(latin.value, { pasangan, spasi }).map(sg => {
+    hasil.replaceChildren(...analisis(latin.value, { pasangan, spasi/* JAWA-SAJA */, ulang/* /JAWA-SAJA */ }).map(sg => {
       if (!sg.k) return document.createTextNode(sg.a);
       const el = document.createElement('span');
       el.className = 'suku'; el.textContent = sg.a; el.dataset.l = sg.l; el.dataset.k = sg.k;
@@ -1041,6 +1063,17 @@ Alon-alon waton kelakon.</textarea>
     simpan('spasi', p ? 'ya' : 'tidak');
     tulis();
   };
+/* JAWA-SAJA */
+  // Pangrangkep (kata ulang) dan tanda hiasan
+  let ulang = ambil('ulang') === 'ya';
+  const HIAS = [['{', '꧁', 'rerenggan kiwa (atau ketik {)'], ['}', '꧂', 'rerenggan tengen (atau ketik })'], ['꧅', '꧅', 'pada luhur'], ['꧄', '꧄', 'pada madya'], ['꧃', '꧃', 'pada andhap'],
+    ['꧆', '꧆', 'pada windu'], ['꧊', '꧊', 'pada adeg'], ['꧋', '꧋', 'pada adeg-adeg'], ['꧞', '꧞', 'pada tirta tumetes'], ['꧟', '꧟', 'pada isen-isen']];
+  $('papan-hias').innerHTML = HIAS.map(([t, a, n]) => `<button type="button" class="aks" data-s="${t}" title="${n}" aria-label="Sisipkan ${n}">${a}</button>`).join('')
+    + '<button type="button" id="m-rangkep" class="rangkep" title="Kata ulang seperti bocah-bocah ditulis sekali lalu diberi pangrangkep">Kata ulang dengan pangrangkep <span class="aks" aria-hidden="true">ꧏ</span></button>';
+  const setUlang = p => { ulang = p; $('m-rangkep').setAttribute('aria-pressed', p); simpan('ulang', p ? 'ya' : 'tidak'); tulis(); window.editorAksara?.ulang?.(p); };
+  $('m-rangkep').setAttribute('aria-pressed', ulang);
+  $('papan-hias').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'm-rangkep') setUlang(!ulang); else sisip(b.dataset.s); });
+/* /JAWA-SAJA */
 
   // Uraian suku kata
   const urai = el => {
@@ -1056,7 +1089,7 @@ Alon-alon waton kelakon.</textarea>
   // Arah: Latin → Aksara atau Aksara → Latin
   const setArah = a => {
     if (a === arah) return;
-    latin.value = a === 'balik' ? alihAksara(latin.value, { pasangan, spasi }) : balik(latin.value);
+    latin.value = a === 'balik' ? alihAksara(latin.value, { pasangan, spasi/* JAWA-SAJA */, ulang/* /JAWA-SAJA */ }) : balik(latin.value);
     arah = a; kartu.dataset.arah = a;
     $('arah-maju').setAttribute('aria-pressed', a === 'maju');
     $('arah-balik').setAttribute('aria-pressed', a === 'balik');
@@ -1070,7 +1103,7 @@ Alon-alon waton kelakon.</textarea>
   $('arah-maju').addEventListener('click', () => setArah('maju'));
   $('arah-balik').addEventListener('click', () => setArah('balik'));
   $('ke-gambar').addEventListener('click', () => {
-    window.editorAksara?.muat(arah === 'maju' ? latin.value : balik(latin.value), { pasangan, spasi });
+    window.editorAksara?.muat(arah === 'maju' ? latin.value : balik(latin.value), { pasangan, spasi/* JAWA-SAJA */, ulang/* /JAWA-SAJA */ });
     document.getElementById('gambar').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
@@ -1087,7 +1120,7 @@ Alon-alon waton kelakon.</textarea>
   $('contoh').innerHTML = CONTOH.map((c, i) => `<button type="button" data-i="${i}">${c}</button>`).join('');
   $('contoh').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    latin.value = arah === 'maju' ? CONTOH[b.dataset.i] : alihAksara(CONTOH[b.dataset.i], { pasangan, spasi }); tulis();
+    latin.value = arah === 'maju' ? CONTOH[b.dataset.i] : alihAksara(CONTOH[b.dataset.i], { pasangan, spasi/* JAWA-SAJA */, ulang/* /JAWA-SAJA */ }); tulis();
   });
 
   const SANDHANGAN = [['ꦏꦶ', 'ki', 'wulu'], ['ꦏꦸ', 'ku', 'suku'], ['ꦏꦺ', 'ké', 'taling'], ['ꦏꦺꦴ', 'ko', 'taling tarung'], ['ꦏꦼ', 'ke', 'pepet'], ['ꦏꦁ', 'kang', 'cecak'], ['ꦏꦂ', 'kar', 'layar'], ['ꦏꦃ', 'kah', 'wignyan'], ['ꦏꦾ', 'kya', 'pengkal'], ['ꦏꦿ', 'kra', 'cakra'], ['ꦏꦽ', 'kre', 'keret'], ['ꦏ꧀', 'k', 'pangkon'], ['ꦏ꧀ꦱ', 'ksa', 'pasangan']];
@@ -1103,6 +1136,11 @@ Alon-alon waton kelakon.</textarea>
   $('g-swara').innerHTML = [['ꦄ', 'a'], ['ꦆ', 'i'], ['ꦈ', 'u'], ['ꦌ', 'é'], ['ꦎ', 'o']].map(([a, l]) => tile(a, l)).join('');
   $('g-rekan').innerHTML = REKAN.map(l => tile(NGLEGENA[l], l + 'a')).join('');
   $('g-angka').innerHTML = [...'꧐꧑꧒꧓꧔꧕꧖꧗꧘꧙'].map((a, i) => tile(a, String(i))).join('');
+/* JAWA-SAJA */
+  $('g-pada').innerHTML = [['꧈', ',', 'pada lingsa'], ['꧉', '.', 'pada lungsi'], ['꧇', '꧇', 'pada pangkat'], ['ꧏ', '', 'pangrangkep'], ['꧁', '{', 'rerenggan kiwa'], ['꧂', '}', 'rerenggan tengen'],
+    ['꧅', '꧅', 'pada luhur'], ['꧄', '꧄', 'pada madya'], ['꧃', '꧃', 'pada andhap'], ['꧆', '꧆', 'pada windu'], ['꧊', '꧊', 'pada adeg'], ['꧋', '꧋', 'pada adeg-adeg'], ['꧞', '꧞', 'pada tirta tumetes'], ['꧟', '꧟', 'pada isen-isen']]
+    .map(([a, t, n]) => `<button type="button" class="tile" data-s="${t}"${t ? '' : ' title="Nyalakan Kata ulang dengan pangrangkep"'}><span class="aks">${a}</span><b>${/[,.{}]/.test(t) ? t : '\u00a0'}</b><small>${n}</small></button>`).join('');
+/* /JAWA-SAJA */
   document.querySelector('.ref').addEventListener('click', e => {
     const b = e.target.closest('.tile'); if (!b || !b.dataset.s) return;
     sisip((b.closest('#g-swara, #g-murda') ? '^' : '') + b.dataset.s);
@@ -1338,7 +1376,7 @@ Alon-alon waton kelakon.</textarea>
   const lapisBaru = (o = {}) => Object.assign({
     id: ++nomor, src: 'Sugeng rawuh', jenis: 'aksara', x: .5, y: .5, ukuran: 130, ukuranLatin: 44, tebal: 500, rot: 0, rata: 'center',
     warna: '#3a2717', garis: 0, warnaGaris: '#ffffff', bayang: 0, kotak: 'tidak', warnaKotak: '#fdfcf8', opKotak: .9,
-    gaya: 'polos', bingkai: 'tidak', bayangKotak: 0, kabur: 0, pasangan: true, spasi: false, manual: false, pasanganWarna: ['#3a2717', '#fdfcf8']
+    gaya: 'polos', bingkai: 'tidak', bayangKotak: 0, kabur: 0, pasangan: true, spasi: false,/* JAWA-SAJA */ ulang: (() => { try { return localStorage.getItem('aksj-ulang') === 'ya'; } catch (e) { return false; } })(), hias: false,/* /JAWA-SAJA */ manual: false, pasanganWarna: ['#3a2717', '#fdfcf8']
   }, o);
   const st = {
     rasio: '1:1', latar: 'gading', pola: 'tidak', polaOp: .1, polaUk: .7, alamat: true, alamatWarna: '#3a2717', fotoX: .5, fotoY: .5, fotoZoom: 1, latarSendiri: '#d9c7a3', foto: null, gelap: .2, pilih: 0,
@@ -1374,13 +1412,18 @@ Alon-alon waton kelakon.</textarea>
     if (L.jenis !== 'latin') {
       const huruf = (r, tebal) => `${r.i ? 'italic ' : ''}${r.b ? Math.max(700, tebal) : tebal} ${L.ukuran}px "Aksara Jawa"`;
       garisSumber.forEach(runs => baris.push({
-        runs: runs.map(r => ({ t: alihAksara(r.t, { pasangan: true, spasi: L.spasi === true }), font: huruf(r, L.tebal) })),
+        runs: runs.map(r => ({ t: alihAksara(r.t, { pasangan: true, spasi: L.spasi === true/* JAWA-SAJA */, ulang: !!L.ulang/* /JAWA-SAJA */ }), font: huruf(r, L.tebal) })),
         dasar: huruf({}, L.tebal), s: L.ukuran, h: L.ukuran * 1.85, garis: 1, rapat: L.spasi !== true }));
+      /* JAWA-SAJA */if (L.hias && baris.length) {   // bingkai rerenggan: ꧁ di awal baris pertama, ꧂ di akhir baris terakhir
+        const a = baris[0], z = baris[baris.length - 1];
+        a.runs.length ? (a.runs[0].t = '꧁' + a.runs[0].t) : a.runs.push({ t: '꧁', font: a.dasar });
+        z.runs.length ? (z.runs[z.runs.length - 1].t += '꧂') : z.runs.push({ t: '꧂', font: z.dasar });
+      }/* /JAWA-SAJA */
     }
     if (L.jenis !== 'aksara') {
       const s = L.jenis === 'latin' ? L.ukuran : L.ukuranLatin, tb = L.jenis === 'latin' ? 500 : 400;
       const huruf = r => `${r.i ? 'italic ' : ''}${r.b ? 700 : tb} ${s}px "Cormorant Garamond", Georgia, serif`;
-      garisSumber.forEach(runs => baris.push({ runs: runs.map(r => ({ t: r.t.replace(/\^/g, ''), font: huruf(r) })), dasar: huruf({}), s, h: s * 1.3, garis: L.jenis === 'latin' ? 1 : .5, latin: true }));
+      garisSumber.forEach(runs => baris.push({ runs: runs.map(r => ({ t: r.t.replace(/\^/g, '')/* JAWA-SAJA */.replace(/[{}\uA9C1-\uA9CF\uA9DE\uA9DF]/g, '').replace(/ {2,}/g, ' ')/* /JAWA-SAJA */, font: huruf(r) })), dasar: huruf({}), s, h: s * 1.3, garis: L.jenis === 'latin' ? 1 : .5, latin: true }));
     }
     // Potong baris yang lebih lebar dari kanvas, per kata
     // Jarak tepi kotak; kapsul butuh jarak kiri-kanan lebih lebar agar huruf tidak terpotong lengkungannya
@@ -1738,7 +1781,8 @@ Alon-alon waton kelakon.</textarea>
     $('g-daftar').innerHTML = st.lapis.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === st.pilih}">Teks ${i + 1}</button>`).join('');
     $('g-src').value = L.src;
     tekan($('g-jenis'), 'jenis', L.jenis); tekan($('g-rata'), 'rata', L.rata); tekan($('g-gaya'), 'gaya', L.gaya);
-    tekan($('g-spasi-baris'), 'spasi', L.spasi === true); $('g-spasi-baris').hidden = L.jenis === 'latin';
+    tekan($('g-spasi-baris'), 'spasi', L.spasi === true); $('g-spasi-baris').hidden = L.jenis === 'latin';/* JAWA-SAJA */
+    $('g-hias-baris').hidden = L.jenis === 'latin'; for (const b of $('g-hias-baris').children) b.setAttribute('aria-pressed', !!L[b.dataset.hias]);/* /JAWA-SAJA */
     $('g-ukuran').value = L.ukuran; $('g-ukuran-n').textContent = L.ukuran;
     $('g-ukl').value = L.ukuranLatin; $('g-ukl-n').textContent = L.ukuranLatin;
     $('g-ukl-baris').hidden = L.jenis !== 'dua';
@@ -1986,7 +2030,8 @@ Alon-alon waton kelakon.</textarea>
     const t = $('g-src'); t.setRangeText('é', t.selectionStart, t.selectionEnd, 'end'); t.focus();
     t.dispatchEvent(new Event('input'));
   });
-  $('g-spasi-baris').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel().spasi = b.dataset.spasi === 'true'; isiPanel(); ubah(); });
+  $('g-spasi-baris').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel().spasi = b.dataset.spasi === 'true'; isiPanel(); ubah(); });/* JAWA-SAJA */
+  $('g-hias-baris').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const L = sel(); L[b.dataset.hias] = !L[b.dataset.hias]; isiPanel(); ubah(); });/* /JAWA-SAJA */
   $('g-jenis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel().jenis = b.dataset.jenis; isiPanel(); ubah(); });
   $('g-rata').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel().rata = b.dataset.rata; isiPanel(); ubah(); });
   $('g-gaya').addEventListener('click', e => {
@@ -2297,11 +2342,13 @@ Alon-alon waton kelakon.</textarea>
 
   // Dipanggil dari tombol "Buat gambar" di alat alih aksara
   window.editorAksara = {
+    /* JAWA-SAJA */ulang(p) { st.lapis.forEach(L => { L.ulang = p; }); isiPanel(); gambar(); },   // ikut tombol pangrangkep di alat/* /JAWA-SAJA */
     muat(src, opsi = {}) {
       if (!st.lapis.length) st.lapis.push(lapisBaru({ jenis: 'dua', ukuran: 84, ukuranLatin: 32 }));
       const L = st.lapis[0];
       L.src = (src || '').trim() || L.src;
       if (typeof opsi.spasi === 'boolean') L.spasi = opsi.spasi;
+      /* JAWA-SAJA */if (typeof opsi.ulang === 'boolean') L.ulang = opsi.ulang;/* /JAWA-SAJA */
       // Kecilkan huruf bila teks lebih tinggi dari kanvas (tulisan tanpa spasi lebih banyak barisnya)
       for (let i = 0; i < 12 && L.ukuran > 36 && ukur(L).bh > kanvas.height * .8; i++) {
         L.ukuran = Math.round(L.ukuran * .9); if (L.ukuranLatin) L.ukuranLatin = Math.max(20, Math.round(L.ukuranLatin * .92));
