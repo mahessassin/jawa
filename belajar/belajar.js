@@ -100,17 +100,8 @@
     t.addEventListener('click', () => window.lacak?.('saweria_klik', { tempat: 'melayang', halaman: location.pathname }));
   }
 
-  // ---------- Analytics: hanya kalau pengunjung sudah mengizinkan di halaman alih aksara ----------
-  const izin = (document.cookie.match(/(?:^|; )izin-analitik=(ya|tidak)/) || [])[1] || (() => { try { return localStorage.getItem('izin-analitik'); } catch (e) { return null; } })();
-  if (izin === 'ya' && /^https:$/.test(location.protocol) && /terus\.in$/.test(location.hostname)) {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { dataLayer.push(arguments); };
-    gtag('js', new Date());
-    const sc = document.createElement('script');
-    sc.async = true; sc.src = 'https://www.googletagmanager.com/gtm.js?id=G-HC21W2ZJ7P';
-    document.head.appendChild(sc);
-    window.lacak = (n, p) => gtag('event', n, p);
-  }
+  // ---------- Google Analytics (alat bersama /alat/analitik.js) ----------
+  if (!window.__analitik) { const sc = document.createElement('script'); sc.src = '/alat/analitik.js'; sc.async = false; document.head.append(sc); }
 })();
 
 // Menu atas: Belajar ▾ dan tombol ☰ di ponsel
