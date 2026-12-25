@@ -419,8 +419,13 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     <h3>Menyimpan</h3>
     <p>Dokumen tersimpan otomatis <b>di perangkat ini saja</b> dan tidak dikirim ke mana pun. Untuk cadangan atau pindah perangkat, pakai <b>Dokumen → Simpan ke berkas</b>, lalu <b>Buka dari berkas</b> di perangkat lain.</p>
     <h3>Mencetak dan PDF</h3>
-    <p>Klik <b>Cetak</b>, lalu pilih printer atau <b>Simpan sebagai PDF</b>. Kertasnya A4.</p>
+    <p>Klik <b>Cetak</b>, lalu pilih printer atau <b>Simpan sebagai PDF</b>. Ukuran kertas (A4, F4, A5, Letter), arah tegak atau mendatar, lebar tepi, dan nomor halaman diatur di menu <b>Tampilan</b>; pengaturan yang sama dipakai saat menyimpan sebagai gambar.</p>
     <p>Untuk dikirim ke orang lain, simpan sebagai PDF: <b>penerima tidak perlu memasang font</b>, karena bentuk aksaranya ikut tersimpan di dalam PDF. PDF bisa dibuka di Adobe Reader, browser, atau ponsel.</p>
+    <h3>Urungkan, cari, dan pindahkan bagian</h3>
+    <p>Salah ketik, salah hapus, atau salah pindah? Tekan <b>↶</b> atau Ctrl/⌘ + Z untuk mengurungkan, dan <b>↷</b> atau Ctrl/⌘ + Shift + Z untuk mengulanginya. Tombol kaca pembesar (atau Ctrl/⌘ + F di kolom Tulis) membuka <b>Cari dan ganti</b>, lengkap dengan jumlah kata. Untuk memindahkan bagian, seret pegangan <b>⋮⋮</b> di pojok kanan atasnya ke tempat baru.</p>
+    <p>Di menu <b>Tampilan</b>, tulisan Latin bisa diletakkan <b>di bawah</b> aksara atau <b>berdampingan</b> di sebelahnya.</p>
+    <h3>Tanpa internet</h3>
+    <p>Setelah sekali dibuka, halaman ini tetap bisa dibuka dan dipakai saat tidak ada internet, misalnya di perjalanan. Dokumen Anda memang selalu tersimpan di perangkat.</p>
     <h3>Menempel ke Word atau aplikasi lain</h3>
     <p><b>Dokumen → Salin teks aksara</b> menyalin teksnya dalam aksara Jawa (Unicode). Agar pasangannya tampil benar di Word, pakai font aksara Jawa seperti <a href="https://fonts.google.com/noto/specimen/Noto+Sans+Javanese" target="_blank" rel="noopener">Noto Sans Javanese</a> (di Windows juga ada font bawaan Javanese Text). Untuk dikirim ke orang lain, PDF lebih aman.</p>
   </div>
@@ -429,6 +434,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
 <div class="pesan" id="pesan" role="status" aria-live="polite"><span id="pesan-teks"></span><button type="button" id="pesan-aksi" hidden></button></div>
 
 <script src="../transliterasi.js"></script>
+<script src="fitur.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -488,7 +494,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     return simpanDB(dok).then(() => { status('Tersimpan di perangkat ini'); ingat(dok.id); })
       .catch(e => status(e?.message === 'tanpa-db' ? 'Browser ini tidak bisa menyimpan. Simpan ke berkas.' : 'Gagal menyimpan. Ruang penyimpanan penuh?', 'gagal'));
   };
-  const simpan = () => { status('Menyimpan…', 'sibuk'); clearTimeout(tSimpan); tSimpan = setTimeout(simpanSekarang, 500); };
+  const simpan = () => { window.DokumenFitur?.rekam(); status('Menyimpan…', 'sibuk'); clearTimeout(tSimpan); tSimpan = setTimeout(simpanSekarang, 500); };
   addEventListener('pagehide', () => { if (tSimpan) simpanSekarang(); });
 
   // ---------- Gambar: diperkecil bila terlalu besar ----------
@@ -866,7 +872,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
   const muat = d => {
     dok = d; dok.setelan = { ...SETELAN, ...(d.setelan || {}) }; fokusId = null; ingat(d.id);
     $('judul-dok').value = d.judul || '';
-    sinkronAtur(); gambarDaftar(); gambarKertas();
+    sinkronAtur(); gambarDaftar(); gambarKertas(); window.DokumenFitur?.mulai();
   };
   $('judul-dok').addEventListener('input', e => { dok.judul = e.target.value; simpan(); });
   $('judul-dok').addEventListener('change', e => { if (!e.target.value.trim()) { e.target.value = dok.judul = 'Dokumen tanpa judul'; simpan(); } });
@@ -961,6 +967,12 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
   }
   $('bantuan-buka').addEventListener('click', () => $('dlg-bantuan').showModal());
   $('dok-bantuan').addEventListener('click', () => $('dlg-bantuan').showModal());
+
+  // Fitur tambahan (fitur.js): urungkan/ulangi, pengaturan halaman, seret blok, cari dan ganti, tanpa internet
+  window.DokumenFitur?.pasang({
+    ambil: () => dok, kertas, daftar, gulir: tulis, simpan, pesan,
+    segarkan: () => { $('judul-dok').value = dok.judul || ''; sinkronAtur(); gambarDaftar(); gambarKertas(); }
+  });
 
   // ---------- Mulai ----------
   (async () => {
@@ -1057,7 +1069,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
 
   // Tentukan potongan halaman: tinggi isi per halaman = tinggi A4 dikurangi tepi atas-bawah
   function penggal({ blok, lebar, tepi }) {
-    const tinggi = lebar * 297 / 210, isi = tinggi - 2 * tepi, bawah = Math.max(tepi, ...blok.map(b => b[1]));
+    const tinggi = lebar * (+$('kertas').dataset.rasio || 297 / 210), isi = tinggi - 2 * tepi, bawah = Math.max(tepi, ...blok.map(b => b[1]));
     const hal = []; let y0 = tepi;
     while (y0 < bawah - 0.5 && hal.length < 300) {
       let p = y0 + isi;
@@ -1072,7 +1084,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     return { hal: hal.length ? hal : [[tepi, tepi]], tinggi };
   }
 
-  function lukis(data, [y0, y1], tinggi) {
+  function lukis(data, [y0, y1], tinggi, no, jumlah) {
     const c = document.createElement('canvas'); c.width = Math.round(data.lebar * SKALA); c.height = Math.round(tinggi * SKALA);
     const x = c.getContext('2d'); x.scale(SKALA, SKALA);
     x.fillStyle = '#fff'; x.fillRect(0, 0, data.lebar, tinggi);
@@ -1089,6 +1101,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
       }
     }
     x.restore();
+    if ($('kertas').dataset.nomor === 'ya') { x.font = "400 10pt 'Plus Jakarta Sans',sans-serif"; x.fillStyle = '#77665b'; x.textAlign = 'center'; x.fillText(String(no), data.lebar / 2, tinggi - data.tepi / 2 + 4); }
     return new Promise(r => c.toBlob(r, 'image/png'));
   }
 
@@ -1129,7 +1142,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
       for (let i = 0; i < hal.length; i++) {
         if (hal.length > 1) kabar(`Membuat gambar… halaman ${i + 1} dari ${hal.length}`);
         await new Promise(r => setTimeout(r));
-        berkas.push(new File([await lukis(data, hal[i], tinggi)], hal.length > 1 ? `${nama}-hal-${i + 1}.png` : `${nama}.png`, { type: 'image/png' }));
+        berkas.push(new File([await lukis(data, hal[i], tinggi, i + 1, hal.length)], hal.length > 1 ? `${nama}-hal-${i + 1}.png` : `${nama}.png`, { type: 'image/png' }));
       }
       window.lacak?.('dokumen_gambar', { halaman: berkas.length });
       const bagikan = () => navigator.share({ files: berkas, title: $('judul-dok').value }).catch(e => { if (e.name !== 'AbortError') kabar('Menu berbagi tidak bisa dibuka.'); });
