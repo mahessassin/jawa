@@ -125,3 +125,6 @@
   addEventListener('scroll', () => { if (nav.classList.contains('terbuka')) tutup(); }, { passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && (nav.classList.contains('terbuka') || turun?.getAttribute('aria-expanded') === 'true')) { tutup(); (nav.classList.contains('terbuka') ? burger : turun)?.focus(); } });
 })();
+
+// Tautan "Ada huruf atau ejaan yang keliru?" (alat bersama)
+{ const s = document.createElement('script'); s.src = '/alat/lapor.js'; s.defer = true; document.head.append(s); }
