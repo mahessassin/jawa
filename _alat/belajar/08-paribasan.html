@@ -1,0 +1,113 @@
+slug: paribasan
+nama: Membaca paribasan
+label: ꦥꦫꦶꦧꦱꦤ꧀
+nama_panjang: Membaca paribasan Jawa dalam aksara Jawa
+judul: Membaca Paribasan Jawa dalam Aksara Jawa: Latihan dengan Arti
+deskripsi: Pelajaran 8 belajar aksara Jawa: membaca paribasan Jawa yang terkenal dalam aksara Jawa, dengan spasi atau tanpa spasi seperti tulisan tradisional, lengkap dengan arti dan latihan interaktif. Gratis.
+ajarkan: Membaca kalimat dan paribasan Jawa dalam aksara Jawa
+ringkas: Semua pelajaran dipakai sekaligus: membaca paribasan Jawa, dengan spasi atau tanpa spasi seperti tulisan tradisional.
+h1: Membaca paribasan
+lead: <i>Paribasan</i> adalah ungkapan Jawa yang berisi nasihat. Kalimatnya pendek dan memakai hampir semua yang sudah kamu pelajari, jadi cocok untuk <b>latihan membaca</b>.
+=== isi
+  <section>
+    <h2>Cara membaca kalimat panjang</h2>
+    <div class="aturan">
+      <div><h3><span class="no">1</span>Cari aksara dasarnya</h3><p>Setiap aksara nglegena atau pasangan adalah awal suku kata baru. Baca satu per satu dari kiri.</p></div>
+      <div><h3><span class="no">2</span>Lihat sandhangannya</h3><p>Lihat tanda di atas, bawah, kiri, dan kanan aksara itu: sandhangan swara mengubah vokal, panyigeg menutup suku kata.</p></div>
+      <div><h3><span class="no">3</span>Pasangan berarti konsonan sebelumnya mati</h3><p>Kalau ada pasangan, bunyi <i>a</i> aksara di atasnya hilang. Dalam tulisan tanpa spasi, di sinilah sering ada batas kata.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sepuluh paribasan</h2>
+    <p>Coba baca aksaranya dulu, baru buka artinya. Pilih <b>Tanpa spasi</b> untuk berlatih membaca seperti tulisan Jawa tradisional.</p>
+    <div class="seg-pb" role="group" aria-label="Cara menulis">
+      <button type="button" class="biasa" data-spasi="1" aria-pressed="true">Dengan spasi</button>
+      <button type="button" class="biasa" data-spasi="0" aria-pressed="false">Tanpa spasi</button>
+    </div>
+    <ol class="paribasan" id="daftar-pb"></ol>
+  </section>
+
+  <section id="latihan-baca">
+    <h2>Latihan</h2>
+    <div class="latihan" id="baca">
+      <div class="latihan-kepala"><h3>1 · Paribasan mana ini?</h3><span class="skor" aria-live="polite"></span></div>
+      <div class="isi-latihan"></div>
+    </div>
+    <div class="latihan" id="arti">
+      <div class="latihan-kepala"><h3>2 · Apa artinya?</h3><span class="skor" aria-live="polite"></span></div>
+      <div class="isi-latihan"></div>
+    </div>
+    <div class="latihan" id="tradisional">
+      <div class="latihan-kepala"><h3>3 · Baca tanpa spasi</h3><span class="skor" aria-live="polite"></span></div>
+      <div class="isi-latihan"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="coba">
+      <p><b>Selamat, kamu sudah menyelesaikan semua pelajaran!</b> Lanjutkan dengan menulis paribasan favoritmu di alat, atau buat dokumen lengkap di <a href="../../dokumen/">Dokumen aksara Jawa</a>.</p>
+      <a class="tombol" href="../../#paribasan">Lihat lebih banyak paribasan →</a>
+    </div>
+  </section>
+=== skrip
+  const { acak } = window.latihan;
+  const { alihAksara } = window.AksaraJawa;
+  const pilih = a => a[Math.floor(Math.random() * a.length)];
+  // Dengan spasi: tanda hubung kata ulang menjadi spasi. Tanpa spasi: kata disambung pasangan, seperti tulisan tradisional.
+  const aks = (p, spasi) => alihAksara(spasi ? p.replace(/-/g, ' ') : p, { pasangan: true, spasi });
+
+  const PB = [
+    ['Alon-alon waton kelakon', 'Pelan-pelan asal terlaksana. Lebih baik berhati-hati asal tujuan tercapai.'],
+    ['Becik ketitik, ala ketara', 'Yang baik akan ketahuan, yang buruk akan kelihatan.'],
+    ['Sapa nandur bakal ngundhuh', 'Siapa yang menanam akan menuai hasilnya.'],
+    ['Ajining dhiri dumunung ana ing lathi', 'Harga diri seseorang terletak pada ucapannya.'],
+    ['Witing tresna jalaran saka kulina', 'Cinta tumbuh karena terbiasa bersama.'],
+    ['Rame ing gawé, sepi ing pamrih', 'Giat bekerja tanpa mengharapkan imbalan.'],
+    ['Desa mawa cara, negara mawa tata', 'Setiap tempat punya adat dan aturannya sendiri.'],
+    ['Jer basuki mawa béya', 'Setiap keberhasilan membutuhkan pengorbanan.'],
+    ['Urip iku urup', 'Hidup itu menyala: hendaknya bermanfaat bagi orang lain.'],
+    ['Ngundhuh wohing pakarti', 'Menuai buah perbuatan sendiri.'],
+    ['Aja dumeh', 'Jangan mentang-mentang (berkuasa, pandai, atau kaya).'],
+    ['Mikul dhuwur, mendhem jero', 'Menjunjung tinggi kebaikan orang tua dan memendam dalam-dalam kekurangannya.']
+  ];
+
+  const daftar = document.getElementById('daftar-pb');
+  const gambar = spasi => {
+    daftar.innerHTML = PB.slice(0, 10).map(([p, a]) => `<li><span class="aks" lang="jv-Java">${aks(p, spasi)}</span><details><summary>Lihat bacaan dan arti</summary><i>${p}</i><small>${a}</small></details></li>`).join('');
+  };
+  document.querySelectorAll('[data-spasi]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-spasi]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    gambar(b.dataset.spasi === '1');
+  }));
+  gambar(true);
+
+  const soalBaca = spasi => () => {
+    const p = pilih(PB), lain = acak(PB.filter(x => x !== p)).slice(0, 3);
+    return {
+      kunci: p[0] + spasi,
+      soal: `<span class="aks" lang="jv-Java" style="font-size:clamp(30px,6vw,46px)">${aks(p[0], spasi)}</span>`,
+      ket: spasi ? 'Paribasan ini dibaca…' : 'Ditulis tanpa spasi. Dibaca…',
+      pilihan: acak([p, ...lain]).map(x => ({ isi: `<i>${x[0]}</i>`, benar: x === p })),
+      pujian: `Benar! ${p[0]}: ${p[1]}`,
+      koreksi: `Belum tepat. Itu ${p[0]}: ${p[1]}`
+    };
+  };
+  latihan(document.getElementById('baca'), { jumlah: 6, buat: soalBaca(true) });
+
+  latihan(document.getElementById('arti'), {
+    jumlah: 6,
+    buat: () => {
+      const p = pilih(PB), lain = acak(PB.filter(x => x !== p)).slice(0, 2);
+      return {
+        kunci: p[0],
+        soal: `<span class="aks" lang="jv-Java" style="font-size:clamp(30px,6vw,46px)">${aks(p[0], true)}</span>`,
+        ket: 'Apa arti paribasan ini?',
+        pilihan: acak([p, ...lain]).map(x => ({ isi: x[1], benar: x === p })),
+        pujian: `Benar! ${p[0]}.`,
+        koreksi: `Belum tepat. Itu ${p[0]}: ${p[1]}`
+      };
+    }
+  });
+
+  latihan(document.getElementById('tradisional'), { jumlah: 6, buat: soalBaca(false) });
