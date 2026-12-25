@@ -2479,5 +2479,25 @@ Alon-alon waton kelakon.</textarea>
 })();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+// Slider di layar sentuh: nilainya hanya berubah bila bulatannya yang digeser. Ketukan atau usapan di jalur slider
+// (misalnya saat menggulir halaman) diabaikan, dan halaman tetap bisa digulir dari atas slider.
+(() => {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  const gaya = document.createElement('style'); gaya.textContent = 'input[type=range]{touch-action:pan-y}'; document.head.append(gaya);
+  let jaga = null, lepas = 0;
+  document.addEventListener('touchstart', e => {
+    clearTimeout(lepas); jaga = null;
+    const r = e.target.closest && e.target.closest('input[type=range]'); if (!r || e.touches.length !== 1) return;
+    const b = r.getBoundingClientRect(), min = r.min === '' ? 0 : +r.min, max = r.max === '' ? 100 : +r.max;
+    const p = max > min ? (r.value - min) / (max - min) : 0, x = b.left + 14 + p * (b.width - 28);
+    if (Math.abs(e.touches[0].clientX - x) > 30) jaga = { r, v: r.value };
+  }, { capture: true, passive: true });
+  const tahan = e => { if (jaga && e.target === jaga.r) { jaga.r.value = jaga.v; e.stopImmediatePropagation(); } };
+  document.addEventListener('input', tahan, true);
+  document.addEventListener('change', tahan, true);
+  document.addEventListener('touchend', () => { lepas = setTimeout(() => { jaga = null; }, 400); }, true);
+})();
+</script>
 </body>
 </html>
