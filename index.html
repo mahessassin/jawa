@@ -218,6 +218,16 @@ button:hover{border-color:var(--ink)}
 button.utama{background:var(--aksen);border-color:var(--aksen);color:var(--aksen-ink)}
 button.utama:hover{filter:brightness(1.08)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.ucapan{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:999px;font:500 13px var(--sans);letter-spacing:0;color:var(--ink);cursor:pointer;white-space:nowrap}
+.ucapan:hover{border-color:var(--aksen)}
+.ucapan input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--aksen);cursor:pointer}
+.ucapan:has(input:checked){background:var(--hover);color:var(--aksen);font-weight:600}
+.ucapan[hidden]{display:none}
+.ucapan-cat{display:block;margin-top:6px}
+.lbl-hasil .ucapan{order:9}
+.lbl-hasil:has(#ucapan-blok:not([hidden])){justify-content:flex-start;gap:8px}
+.lbl-hasil:has(#ucapan-blok:not([hidden]))>span:first-child{flex:1 0 100%}
+.lbl-hasil:has(#ucapan-blok:not([hidden])) .atur-kanan{justify-content:flex-start}
 .seg button{border:0;min-height:36px;padding:0 14px}
 .seg button[aria-pressed=true]{background:var(--hover);color:var(--aksen);font-weight:600}
 .lbl-hasil{align-items:center;flex-wrap:wrap}
@@ -705,6 +715,7 @@ Alon-alon waton kelakon.</textarea>
     </div>
     <div class="kolom">
       <div class="lbl lbl-hasil"><span><span id="lbl-kanan">Aksara Jawa</span> <span class="aks hanya-maju" aria-hidden="true">ꦲꦏ꧀ꦱꦫ ꦗꦮ</span></span>
+        <label class="ucapan hanya-maju" id="ucapan-blok" title="Dua vokal yang bertemu disambung bunyi y atau w: setiap → setiyap, keluarga → keluwarga"><input type="checkbox" id="ucapan"> Sesuai ucapan</label>
         <div class="seg hanya-maju" role="group" aria-label="Spasi antarkata">
           <button type="button" id="m-rapat" aria-pressed="true" title="Tulisan baku: kata disambung tanpa spasi, konsonan akhir kata disambung pasangan">Tanpa spasi</button>
           <button type="button" id="m-spasi" aria-pressed="false" title="Kata dipisah spasi agar mudah dibaca, konsonan akhir kata diberi pangkon">Berspasi</button>
@@ -1062,6 +1073,32 @@ Alon-alon waton kelakon.</textarea>
     simpan('spasi', p ? 'ya' : 'tidak');
     tulis();
   };
+  // Tulis sesuai ucapan: bunyi peluncur y/w di antara dua vokal (setiap → setiyap). Pilihan disimpan dengan kunci
+  // bersama 'aksara-ucapan', jadi berlaku di semua halaman aksara.terus.in, termasuk editor gambar dan Dokumen.
+  {
+    const M = window.AksaraJawa, kotak = $('ucapan');
+    if (!M.aturUcapan) $('ucapan-blok').hidden = true;
+    else {
+      // Penjelasan ditaruh di catatan bawah kotak Latin (title tidak terlihat di layar sentuh). Bila mesinnya sudah
+      // menyambung i/u + vokal sejak awal (Jawa, Bali), yang dijelaskan hanya tambahan sesudah o dan é.
+      const otomatis = M.alihAksara('setiap', { ucapan: false }) === M.alihAksara('setiap', { ucapan: true });
+      const jelas = otomatis
+        ? ['Sambungan y dan w sesudah i dan u sudah otomatis. Pilihan ini menambah sambungan sesudah o dan é: doa → dowa, Koréa → Koréya', 'agar vokal sesudah o dan é juga disambung w atau y: doa → dowa, Koréa → Koréya.']
+        : ['Dua vokal yang bertemu disambung bunyi y atau w: setiap → setiyap, keluarga → keluwarga', 'agar dua vokal yang bertemu disambung bunyi y atau w: setiap → setiyap, keluarga → keluwarga.'];
+      $('ucapan-blok').title = jelas[0];
+      const cat = document.querySelector('p.cat.hanya-maju');
+      if (cat) { const sp = document.createElement('span'); sp.className = 'ucapan-cat'; sp.innerHTML = 'Centang <b>Sesuai ucapan</b> ' + jelas[1]; cat.append(sp); }
+      let awal = false;
+      try { awal = localStorage.getItem('aksara-ucapan') === 'ya'; } catch (e) {}
+      M.aturUcapan(awal); kotak.checked = awal;
+      kotak.addEventListener('change', () => {
+        M.aturUcapan(kotak.checked);
+        try { localStorage.setItem('aksara-ucapan', kotak.checked ? 'ya' : 'tidak'); } catch (e) {}
+        tulis(); window.editorAksara?.segarkan?.();
+        window.lacak?.('ucapan_ganti', { nyala: kotak.checked });
+      });
+    }
+  }
 /* JAWA-SAJA */
   // Pangrangkep (kata ulang) dan tanda hiasan
   let ulang = ambil('ulang') === 'ya';
@@ -2395,7 +2432,8 @@ Alon-alon waton kelakon.</textarea>
         L.ukuran = Math.round(L.ukuran * .9); if (L.ukuranLatin) L.ukuranLatin = Math.max(20, Math.round(L.ukuranLatin * .92));
       }
       st.pilih = 0; isiPanel(); gambar();
-    }
+    },
+    segarkan() { gambar(); }   // gambar ulang, misalnya sesudah pilihan "Tulis sesuai ucapan" diganti
   };
 
   window.editorAksara.tataTeks = tataTeks;   // dipakai juga untuk pengujian ekspor

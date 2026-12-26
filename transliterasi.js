@@ -53,7 +53,7 @@
   // pasangan: true = gugus konsonan memakai pasangan, false = pangkon
   // spasi: false = tulisan tradisional tanpa spasi; konsonan akhir kata disambung pasangan ke kata berikutnya
   // ulang: true = kata ulang ditulis sekali lalu pangrangkep: bocah-bocah → ꦧꦺꦴꦕꦃꧏ
-  function analisis(teks, { pasangan = true, spasi = true, ulang = false } = {}) {
+  function analisisInti(teks, { pasangan = true, spasi = true, ulang = false } = {}) {
     let s0 = siapkan(teks);
     const kataUlang = [];
     if (ulang) s0 = s0.replace(/(?<![\p{L}^])(\^?)(\p{L}+)-\1?\2(?!\p{L})/gu, (m, c, w) => { kataUlang.push(w); return c + w + RANGKEP; });
@@ -151,6 +151,23 @@
     return seg.map(s => ({ a: s.a, l: s.l, k: s.k.filter(Boolean).join(' + ') }));
   }
 
+  // Tulis sesuai ucapan (pilihan, bawaannya mati): dua vokal yang bertemu disambung bunyi peluncur seperti
+  // ucapannya: i/é + vokal disisipi y (setiap → setiyap, siapa → siyapa), u/o + vokal disisipi w
+  // (keluarga → keluwarga, doa → dowa). Pilihan diatur dengan aturUcapan(true) atau opsi { ucapan: true }.
+  let ucapanAktif = false;
+  const aturUcapan = v => (ucapanAktif = !!v);
+  function sesuaiUcapan(teks) {
+    return String(teks).normalize('NFC')
+      .replace(/([iīIĪ])(?=[aeouéèêĕāōAEOUÉÈÊĔĀŌ])/gu, '$1y')
+      .replace(/([éèÉÈ])(?=[aouāōAOU])/gu, '$1y')
+      .replace(/([uūUŪ])(?=[aeioéèêĕāīōAEIOÉÈÊĔ])/gu, '$1w')
+      .replace(/([oōOŌ])(?=[aeéèAEÉÈ])/gu, '$1w');
+  }
+  function analisis(teks, opsi = {}) {
+    const ucapan = opsi && typeof opsi.ucapan === 'boolean' ? opsi.ucapan : ucapanAktif;
+    return analisisInti(ucapan ? sesuaiUcapan(teks) : teks, opsi);
+  }
+
   function alihAksara(teks, opsi) {
     return analisis(teks, opsi).map(s => s.a).join('');
   }
@@ -206,6 +223,6 @@
     hakCipta: '© 2026 Mahesa Muhammad Elba'
   });
 
-  root.AksaraJawa = { alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, AKSARA_SWARA, PADA, RANGKEP, TENTANG };
+  root.AksaraJawa = { aturUcapan, sesuaiUcapan, get ucapan() { return ucapanAktif; }, alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, AKSARA_SWARA, PADA, RANGKEP, TENTANG };
   if (typeof module !== 'undefined') module.exports = root.AksaraJawa;
 })(typeof window !== 'undefined' ? window : globalThis);

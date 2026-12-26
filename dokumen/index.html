@@ -108,6 +108,10 @@ main.ruang{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);
 .alat-tulis{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;background:linear-gradient(var(--bg) 82%,transparent)}
 .alat-tulis .catat{font-size:12px;color:var(--soft);line-height:1.35;flex:1 1 100%;margin:0}
 .seg-mati button{min-height:34px;padding:0 13px}
+.ucapan-dok{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:pointer}
+.ucapan-dok:hover{border-color:var(--aksen)}
+.ucapan-dok input{margin:0;accent-color:var(--aksen)}
+.ucapan-dok[hidden]{display:none}
 .format{display:inline-flex;gap:4px}
 .format .tbl{min-width:38px;min-height:38px;padding:0 10px;font-size:15px}
 .format .tbl b{font-weight:800}
@@ -357,6 +361,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
         <button type="button" class="tbl" data-format="tautan" title="Tautan (Ctrl/⌘ + K)" aria-label="Sisipkan tautan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
       </div>
       <div class="seg seg-mati" role="group" aria-label="Spasi antarkata"><button type="button" data-atur="spasi" data-nilai="0" title="Tulisan baku: kata disambung tanpa spasi, konsonan akhir kata disambung pasangan">Tanpa spasi</button><button type="button" data-atur="spasi" data-nilai="1" title="Kata dipisah spasi agar mudah dibaca">Berspasi</button></div>
+      <label class="ucapan-dok" title="Dua vokal yang bertemu disambung bunyi y atau w: setiap → setiyap, keluarga → keluwarga"><input type="checkbox" id="ucapan"> Sesuai ucapan</label>
       <div class="papan" id="papan" role="group" aria-label="Sisipkan huruf"><button type="button" data-h="é" title="taling (ketik .e atau è juga bisa)" aria-label="Sisipkan é, taling">é</button><button type="button" data-h="^" class="tanda" title="Tanda aksara murda atau swara: letakkan di depan kata, misalnya ^Prabu" aria-label="Sisipkan tanda ^ untuk aksara murda atau swara">^ murda/swara</button><button type="button" class="aks" data-h="{" title="rerenggan kiwa (atau ketik {)" aria-label="Sisipkan rerenggan kiwa (atau ketik {)">꧁</button><button type="button" class="aks" data-h="}" title="rerenggan tengen (atau ketik })" aria-label="Sisipkan rerenggan tengen (atau ketik })">꧂</button><button type="button" class="aks" data-h="꧅" title="pada luhur" aria-label="Sisipkan pada luhur">꧅</button><button type="button" class="aks" data-h="꧄" title="pada madya" aria-label="Sisipkan pada madya">꧄</button><button type="button" class="aks" data-h="꧃" title="pada andhap" aria-label="Sisipkan pada andhap">꧃</button><button type="button" class="aks" data-h="꧆" title="pada windu" aria-label="Sisipkan pada windu">꧆</button><button type="button" class="aks" data-h="꧊" title="pada adeg" aria-label="Sisipkan pada adeg">꧊</button><button type="button" class="aks" data-h="꧋" title="pada adeg-adeg" aria-label="Sisipkan pada adeg-adeg">꧋</button><button type="button" class="aks" data-h="꧞" title="pada tirta tumetes" aria-label="Sisipkan pada tirta tumetes">꧞</button><button type="button" class="aks" data-h="꧟" title="pada isen-isen" aria-label="Sisipkan pada isen-isen">꧟</button></div>
       <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik .e atau è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗.</p>
     </div>
@@ -854,6 +859,27 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
     sinkronAtur(); gambarKertas(); daftar.querySelectorAll('textarea').forEach(cuplik); simpan();
   }));
   $('atur-latin').addEventListener('change', e => { dok.setelan.latin = e.target.checked; gambarKertas(); simpan(); });
+  // Tulis sesuai ucapan: bunyi peluncur y/w di antara dua vokal (setiap → setiyap). Pilihan bersama dengan halaman
+  // alih aksara (kunci 'aksara-ucapan'), jadi berlaku di semua halaman aksara.terus.in.
+  {
+    const M = Object.values(window).find(v => v && typeof v === 'object' && v.alihAksara === alihAksara), kotak = $('ucapan');
+    if (!kotak) { /* halaman tanpa pilihan ini */ }
+    else if (!M || !M.aturUcapan) kotak.closest('label').hidden = true;
+    else {
+      let awal = false;
+      try { awal = localStorage.getItem('aksara-ucapan') === 'ya'; } catch (e) {}
+      if (alihAksara('setiap', { ucapan: false }) === alihAksara('setiap', { ucapan: true }))
+        kotak.closest('label').title = 'Sambungan y dan w setelah i dan u sudah otomatis. Pilihan ini menambah sambungan setelah o dan é: doa → dowa';
+      M.aturUcapan(awal); kotak.checked = awal;
+      if (awal) { gambarKertas(); daftar.querySelectorAll('textarea').forEach(cuplik); }
+      kotak.addEventListener('change', () => {
+        M.aturUcapan(kotak.checked);
+        try { localStorage.setItem('aksara-ucapan', kotak.checked ? 'ya' : 'tidak'); } catch (e) {}
+        gambarKertas(); daftar.querySelectorAll('textarea').forEach(cuplik);
+        lacak('dokumen_ucapan', { nyala: kotak.checked });
+      });
+    }
+  }
   $('atur-ulang').addEventListener('change', e => { dok.setelan.ulang = e.target.checked; gambarKertas(); simpan(); });
 
   // ---------- Menu turun ----------
