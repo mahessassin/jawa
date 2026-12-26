@@ -871,7 +871,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
       if (alihAksara('setiap', { ucapan: false }) === alihAksara('setiap', { ucapan: true }))
         kotak.closest('label').title = 'Sambungan y dan w setelah i dan u sudah otomatis. Pilihan ini menambah sambungan setelah o dan é: doa → dowa';
       M.aturUcapan(awal); kotak.checked = awal;
-      if (awal) { gambarKertas(); daftar.querySelectorAll('textarea').forEach(cuplik); }
+      if (awal && dok) { gambarKertas(); daftar.querySelectorAll('textarea').forEach(cuplik); }
       kotak.addEventListener('change', () => {
         M.aturUcapan(kotak.checked);
         try { localStorage.setItem('aksara-ucapan', kotak.checked ? 'ya' : 'tidak'); } catch (e) {}
