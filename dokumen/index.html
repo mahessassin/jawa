@@ -20,13 +20,13 @@
 <meta property="og:description" content="Ketik huruf Latin, jadi dokumen beraksara Jawa. Sisipkan gambar, lalu cetak atau simpan PDF.">
 <meta property="og:image" content="https://aksara.terus.in/jawa/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="../fonts/NotoSansJavanese-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/NotoSansJavanese-Regular.woff2?v=613c4194" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Regular.woff2') format('woff2');font-weight:400 550;font-display:swap;unicode-range:U+20,U+A0,U+200B-200D,U+25CC,U+A980-A9DF}
-@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Bold.woff2') format('woff2');font-weight:551 700;font-display:swap;unicode-range:U+20,U+A0,U+200B-200D,U+25CC,U+A980-A9DF}
+@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Regular.woff2?v=613c4194') format('woff2');font-weight:400 550;font-display:swap;unicode-range:U+20,U+A0,U+200B-200D,U+25CC,U+A980-A9DF}
+@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Bold.woff2?v=16010fe6') format('woff2');font-weight:551 700;font-display:swap;unicode-range:U+20,U+A0,U+200B-200D,U+25CC,U+A980-A9DF}
 :root{color-scheme:light dark;
  --hero:light-dark(#efe5d6,#1e1712);--g1:light-dark(#c9ab86,#7a5f45);
  --aksen:light-dark(#8b5a2b,#e0b787);--aksen-ink:light-dark(#ffffff,#1e140c);
@@ -363,7 +363,7 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
       <div class="seg seg-mati" role="group" aria-label="Spasi antarkata"><button type="button" data-atur="spasi" data-nilai="0" title="Tulisan baku: kata disambung tanpa spasi, konsonan akhir kata disambung pasangan">Tanpa spasi</button><button type="button" data-atur="spasi" data-nilai="1" title="Kata dipisah spasi agar mudah dibaca">Berspasi</button></div>
       <label class="ucapan-dok" title="Dua vokal yang bertemu disambung bunyi y atau w: setiap → setiyap, keluarga → keluwarga"><input type="checkbox" id="ucapan"> Sesuai ucapan</label>
       <div class="papan" id="papan" role="group" aria-label="Sisipkan huruf"><button type="button" data-h="é" title="taling (ketik .e atau è juga bisa)" aria-label="Sisipkan é, taling">é</button><button type="button" data-h="^" class="tanda" title="Tanda aksara murda atau swara: letakkan di depan kata, misalnya ^Prabu" aria-label="Sisipkan tanda ^ untuk aksara murda atau swara">^ murda/swara</button><button type="button" class="aks" data-h="{" title="rerenggan kiwa (atau ketik {)" aria-label="Sisipkan rerenggan kiwa (atau ketik {)">꧁</button><button type="button" class="aks" data-h="}" title="rerenggan tengen (atau ketik })" aria-label="Sisipkan rerenggan tengen (atau ketik })">꧂</button><button type="button" class="aks" data-h="꧅" title="pada luhur" aria-label="Sisipkan pada luhur">꧅</button><button type="button" class="aks" data-h="꧄" title="pada madya" aria-label="Sisipkan pada madya">꧄</button><button type="button" class="aks" data-h="꧃" title="pada andhap" aria-label="Sisipkan pada andhap">꧃</button><button type="button" class="aks" data-h="꧆" title="pada windu" aria-label="Sisipkan pada windu">꧆</button><button type="button" class="aks" data-h="꧊" title="pada adeg" aria-label="Sisipkan pada adeg">꧊</button><button type="button" class="aks" data-h="꧋" title="pada adeg-adeg" aria-label="Sisipkan pada adeg-adeg">꧋</button><button type="button" class="aks" data-h="꧞" title="pada tirta tumetes" aria-label="Sisipkan pada tirta tumetes">꧞</button><button type="button" class="aks" data-h="꧟" title="pada isen-isen" aria-label="Sisipkan pada isen-isen">꧟</button></div>
-      <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik .e atau è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗.</p>
+      <p class="catat"><b>e</b> = pepet, <b>é</b> = taling (ketik .e atau è juga bisa), <b>o</b> = taling tarung. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa. Beri <b>^</b> di depan kata untuk aksara murda atau swara: <b>^Prabu</b>. Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>. Pilih kata lalu klik <b>B</b>, <i>I</i>, atau 🔗. Klik <b>⌨ ꦲ</b> untuk mengetik langsung dalam aksara seperti keyboard Keyman, lengkap dengan keyboard aksara di layar: tata letak <b>Baku</b> (satu tombol satu huruf) atau <b>Fonetis</b> (ketik <b>ka</b> jadi <span class="aks">ꦏ</span>).</p>
     </div>
     <div id="daftar"></div>
     <div class="tambah">
@@ -441,8 +441,9 @@ dialog::backdrop{background:rgba(30,18,12,.45)}
 
 <div class="pesan" id="pesan" role="status" aria-live="polite"><span id="pesan-teks"></span><button type="button" id="pesan-aksi" hidden></button></div>
 
-<script src="../transliterasi.js"></script>
-<script src="fitur.js"></script>
+<script src="../transliterasi.js?v=e8a62be3"></script>
+<script src="fitur.js?v=bba7503d"></script>
+<script src="ketik.js?v=4660b32b" defer></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);

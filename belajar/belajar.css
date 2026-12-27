@@ -1,7 +1,7 @@
 /* Belajar aksara Jawa · gaya bersama untuk semua halaman pelajaran
    Warna dan huruf mengikuti halaman alih aksara (../index.html). */
-@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Regular.woff2') format('woff2');font-weight:400 550;font-display:swap;unicode-range:U+20,U+A0,U+200C,U+200D,U+25CC,U+A980-A9DF}
-@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Bold.woff2') format('woff2');font-weight:551 700;font-display:swap;unicode-range:U+20,U+A0,U+200C,U+200D,U+25CC,U+A980-A9DF}
+@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Regular.woff2?v=613c4194') format('woff2');font-weight:400 550;font-display:swap;unicode-range:U+20,U+A0,U+200C,U+200D,U+25CC,U+A980-A9DF}
+@font-face{font-family:'Aksara Jawa';src:url('../fonts/NotoSansJavanese-Bold.woff2?v=16010fe6') format('woff2');font-weight:551 700;font-display:swap;unicode-range:U+20,U+A0,U+200C,U+200D,U+25CC,U+A980-A9DF}
 :root{color-scheme:light dark;
  --hero:light-dark(#efe5d6,#1e1712);--g1:light-dark(#c9ab86,#7a5f45);--g4:light-dark(#e8d8c1,#33271d);
  --aksen:light-dark(#8b5a2b,#e0b787);--aksen-ink:light-dark(#ffffff,#1e140c);

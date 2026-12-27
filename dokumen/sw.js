@@ -4,7 +4,7 @@
  * © 2026 Mahesa Muhammad Elba
  */
 // Satu domain memuat banyak aksara: nama salinan dibedakan per folder agar pembaruan satu aksara tidak menghapus yang lain
-const VERSI = 'v1', AWAL = 'dokumen:' + self.registration.scope + ':', CACHE = AWAL + VERSI;
+const VERSI = '31261bb3', AWAL = 'dokumen:' + self.registration.scope + ':', CACHE = AWAL + VERSI;
 const boleh = u => u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
 
 self.addEventListener('install', () => self.skipWaiting());
