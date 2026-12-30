@@ -505,7 +505,7 @@ section.gb{padding:clamp(48px,7vw,96px) 0 0}
 .gb-panggung{position:sticky;top:16px}
 @media (max-width:900px){.gb-panggung{position:static}}
 .gb .wrap>*,.gb-isi>*,.gb-panggung>*{min-width:0}
-.gb-bingkai{display:grid;place-items:center;background:repeating-conic-gradient(var(--hover) 0 25%,var(--card) 0 50%) 0 0/24px 24px;border:1px solid var(--line);border-radius:16px;padding:12px}
+.gb-bingkai{position:relative;display:grid;place-items:center;background:repeating-conic-gradient(var(--hover) 0 25%,var(--card) 0 50%) 0 0/24px 24px;border:1px solid var(--line);border-radius:16px;padding:12px}
 #g-kanvas{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;border-radius:6px;box-shadow:0 20px 40px -24px #3a271780;touch-action:none;cursor:grab}
 #g-kanvas:active{cursor:grabbing}
 #g-kanvas:focus-visible{outline:2px solid var(--aksen);outline-offset:4px}
@@ -642,6 +642,20 @@ section.tanya{padding:clamp(48px,7vw,96px) 0 clamp(24px,4vw,48px)}
 .pembuat img{float:left;width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--line);margin:4px 18px 6px 0;shape-outside:circle(50%)}
 .daftar-tanya .pembuat p{margin:0}
 @media (max-width:480px){.pembuat img{width:60px;height:60px;margin-right:14px}}
+/* Editor gambar: pesan urungkan dan tombol unduh cepat di bingkai pratinjau */
+.g-urung{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 14px var(--sans);box-shadow:0 10px 30px -10px #0008;white-space:nowrap}
+.g-urung[hidden]{display:none}
+.g-urung button{min-height:34px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font-weight:600}
+#g-unduh-cepat{display:none;position:absolute;right:10px;bottom:10px;z-index:6;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--aksen);border-color:var(--aksen);color:#fff;place-items:center;box-shadow:0 6px 16px -6px #0007}
+#g-unduh-cepat svg{width:20px;height:20px}
+.gb-teks summary{cursor:pointer;font:600 14px var(--sans);color:var(--ink)}
+.gb-teks[open] summary{margin-bottom:8px}
+@media (max-width:900px){
+  #g-unduh-cepat{display:grid}
+  .gb .gb-bingkai{order:0}.gb .gb-panggung>.cat{order:1;margin:0}.gb .gb-panel{order:2}.gb .gb-ekspor{order:3}.gb .gb-teks{order:4;margin-top:0}.gb .gb-panel .cat{order:0}
+}
+html.di-gambar .ms-melayang,html.di-gambar a.melayang,html.di-gambar a.traktir{opacity:0!important;visibility:hidden;pointer-events:none!important}
+#g-daftar[hidden]{display:none}
 </style>
 <script src="/alat/analitik.js"></script>
 <script src="/alat/tema.js"></script>
@@ -774,6 +788,8 @@ Alon-alon waton kelakon.</textarea>
   <div class="gb-isi">
     <div class="gb-panggung">
       <div class="gb-bingkai" id="g-bingkai">
+        <button type="button" id="g-unduh-cepat" aria-label="Simpan gambar" title="Simpan gambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
+        <div class="g-urung" id="g-urung" role="status" hidden><span>Teks dihapus</span><button type="button" id="g-urung-tbl">Urungkan</button></div>
         <canvas id="g-kanvas" width="1080" height="1080" tabindex="0" aria-label="Pratinjau gambar. Seret teks untuk memindahkan, bulatan di sudut untuk mengubah ukuran, bulatan di atas untuk memutar. Tombol Delete menghapus teks yang dipilih."></canvas>
       </div>
       <p class="cat">Seret teks untuk memindahkan. Seret bulatan di sudut untuk memperbesar, bulatan di atas untuk memutar, dan klik × untuk menghapus. Seret bagian kosong untuk menggeser foto.</p>
@@ -784,48 +800,14 @@ Alon-alon waton kelakon.</textarea>
         <button type="button" id="g-tampil">Tampilkan gambar</button>
         <span id="g-status" role="status"></span>
       </div>
-      <div class="gb-teks" id="g-teks-saja" hidden>
-        <p><b>Teks saja, latar transparan</b> untuk dicetak besar (spanduk, kaos, stiker). SVG: huruf sudah jadi kurva, bisa dibuka di Illustrator, CorelDRAW, atau Inkscape tanpa memasang font.</p>
+      <details class="gb-teks" id="g-teks-saja" hidden>
+        <summary>Untuk dicetak besar: SVG dan PNG transparan</summary>
+        <p><b>Teks saja, latar transparan</b>, cocok untuk dicetak besar (spanduk, kaos, stiker). SVG: huruf sudah jadi kurva, bisa dibuka di Illustrator, CorelDRAW, atau Inkscape tanpa memasang font.</p>
         <div class="row"><button type="button" id="g-svg">Unduh SVG</button><button type="button" id="g-png-besar">PNG transparan 4000 px</button></div>
-      </div>
+      </details>
     </div>
 
     <div class="gb-panel">
-      <fieldset>
-        <legend>Latar</legend>
-        <div class="seg" role="group" aria-label="Ukuran gambar" id="g-rasio">
-          <button type="button" data-rasio="1:1" aria-pressed="true">1:1</button>
-          <button type="button" data-rasio="4:5" aria-pressed="false">4:5</button>
-          <button type="button" data-rasio="9:16" aria-pressed="false">9:16</button>
-          <button type="button" data-rasio="16:9" aria-pressed="false">16:9</button>
-        </div>
-        <div class="swatch" id="g-latar" aria-label="Warna latar"></div>
-        <div class="pola-baris">
-          <span class="kecil">Pola</span>
-          <div class="pola" id="g-pola" role="group" aria-label="Pola latar">
-            <button type="button" data-pola="tidak" aria-pressed="true"><i></i>Tanpa</button>
-            <button type="button" data-pola="keris" aria-pressed="false"><i></i>Keris</button>
-            <button type="button" data-pola="parang" aria-pressed="false"><i></i>Parang</button>
-            <button type="button" data-pola="kawung" aria-pressed="false"><i></i>Kawung</button>
-            <button type="button" data-pola="truntum" aria-pressed="false"><i></i>Truntum</button>
-            <button type="button" data-pola="aksara" aria-pressed="false"><i></i>Aksara</button>
-          </div>
-          <div class="dua-kolom" id="g-pola-atur" hidden>
-            <div class="slider"><label for="g-pola-op">Kepekatan pola <span id="g-pola-op-n">10</span>%</label><input type="range" id="g-pola-op" min="5" max="100" value="10"></div>
-            <div class="slider"><label for="g-pola-uk">Ukuran pola <span id="g-pola-uk-n">70</span>%</label><input type="range" id="g-pola-uk" min="50" max="200" step="10" value="70"></div>
-          </div>
-        </div>
-        <div class="row">
-          <label class="unggah" for="g-unggah">Unggah foto</label>
-          <input type="file" id="g-unggah" accept="image/*">
-          <button type="button" id="g-foto-hapus" hidden>Hapus foto</button>
-        </div>
-        <div class="slider" id="g-zoom-baris" hidden><label for="g-zoom">Perbesar foto <span id="g-zoom-n">100</span>%</label><input type="range" id="g-zoom" min="100" max="400" value="100"></div>
-        <p class="cat" id="g-foto-cat" hidden>Seret bagian foto yang kosong (bukan teks) untuk memilih area yang tampil.</p>
-        <div class="slider" id="g-gelap-baris" hidden><label for="g-gelap">Redupkan foto <span id="g-gelap-n">20</span>%</label><input type="range" id="g-gelap" min="0" max="80" value="20"></div>
-        <label class="cek"><input type="checkbox" id="g-alamat" checked> Tampilkan alamat situs</label>
-      </fieldset>
-
       <fieldset>
         <legend>Teks</legend>
         <p class="cat" id="g-kosong" hidden>Belum ada teks di gambar. Klik <b>Tambah teks</b> untuk menulis.</p>
@@ -877,7 +859,7 @@ Alon-alon waton kelakon.</textarea>
         <div class="slider"><label for="g-ukuran"><span id="g-ukuran-lbl">Ukuran aksara</span> <span id="g-ukuran-n"></span> px</label><input type="range" id="g-ukuran" data-f="ukuran" min="16" max="420"></div>
         <div class="slider" id="g-ukl-baris"><label for="g-ukl">Ukuran Latin <span id="g-ukl-n"></span> px</label><input type="range" id="g-ukl" data-f="ukuranLatin" min="10" max="200"></div>
         <div class="slider"><label for="g-jarak">Jarak antarbaris <span id="g-jarak-n">100</span>%</label><input type="range" id="g-jarak" data-f="jarak" min="60" max="200" step="5"></div>
-        <div class="slider"><label for="g-ketebalan">Ketebalan</label><input type="range" id="g-ketebalan" data-f="tebal" min="400" max="700" step="10"></div>
+        <div class="slider"><label for="g-ketebalan">Ketebalan <span id="g-ketebalan-n">500</span></label><input type="range" id="g-ketebalan" data-f="tebal" min="400" max="700" step="10"></div>
         <div class="slider"><div class="slider-kepala"><label for="g-rot">Putar <span id="g-rot-n">0</span>°</label><button type="button" class="tautan" id="g-lurus">Lurus</button></div><input type="range" id="g-rot" data-f="rot" min="-180" max="180"></div>
         <div class="seg" role="group" aria-label="Perataan" id="g-rata">
           <button type="button" data-rata="left">Kiri</button>
@@ -885,7 +867,7 @@ Alon-alon waton kelakon.</textarea>
           <button type="button" data-rata="right">Kanan</button>
         </div>
         <details>
-          <summary>Pengaturan lanjutan</summary>
+          <summary>Atur sendiri garis tepi, bayangan, dan kotak</summary>
           <div class="dua-kolom">
             <div class="slider"><label for="g-garis">Garis tepi</label><input type="range" id="g-garis" data-f="garis" min="0" max="20"></div>
             <label class="warna-isi">Warna garis <input type="color" id="g-warna-garis" data-f="warnaGaris"></label>
@@ -895,6 +877,41 @@ Alon-alon waton kelakon.</textarea>
             <div class="slider"><label for="g-op">Kepekatan kotak</label><input type="range" id="g-op" data-f="opKotak" min="5" max="100"></div>
           </div>
         </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>Latar</legend>
+        <div class="seg" role="group" aria-label="Ukuran gambar" id="g-rasio">
+          <button type="button" data-rasio="1:1" aria-pressed="true">1:1</button>
+          <button type="button" data-rasio="4:5" aria-pressed="false">4:5</button>
+          <button type="button" data-rasio="9:16" aria-pressed="false">9:16</button>
+          <button type="button" data-rasio="16:9" aria-pressed="false">16:9</button>
+        </div>
+        <div class="swatch" id="g-latar" aria-label="Warna latar"></div>
+        <div class="pola-baris">
+          <span class="kecil">Pola</span>
+          <div class="pola" id="g-pola" role="group" aria-label="Pola latar">
+            <button type="button" data-pola="tidak" aria-pressed="true"><i></i>Tanpa</button>
+            <button type="button" data-pola="keris" aria-pressed="false"><i></i>Keris</button>
+            <button type="button" data-pola="parang" aria-pressed="false"><i></i>Parang</button>
+            <button type="button" data-pola="kawung" aria-pressed="false"><i></i>Kawung</button>
+            <button type="button" data-pola="truntum" aria-pressed="false"><i></i>Truntum</button>
+            <button type="button" data-pola="aksara" aria-pressed="false"><i></i>Aksara</button>
+          </div>
+          <div class="dua-kolom" id="g-pola-atur" hidden>
+            <div class="slider"><label for="g-pola-op">Kepekatan pola <span id="g-pola-op-n">10</span>%</label><input type="range" id="g-pola-op" min="5" max="100" value="10"></div>
+            <div class="slider"><label for="g-pola-uk">Ukuran pola <span id="g-pola-uk-n">70</span>%</label><input type="range" id="g-pola-uk" min="50" max="200" step="10" value="70"></div>
+          </div>
+        </div>
+        <div class="row">
+          <label class="unggah" for="g-unggah">Unggah foto</label>
+          <input type="file" id="g-unggah" accept="image/*">
+          <button type="button" id="g-foto-hapus" hidden>Hapus foto</button>
+        </div>
+        <div class="slider" id="g-zoom-baris" hidden><label for="g-zoom">Perbesar foto <span id="g-zoom-n">100</span>%</label><input type="range" id="g-zoom" min="100" max="400" value="100"></div>
+        <p class="cat" id="g-foto-cat" hidden>Seret bagian foto yang kosong (bukan teks) untuk memilih area yang tampil.</p>
+        <div class="slider" id="g-gelap-baris" hidden><label for="g-gelap">Redupkan foto <span id="g-gelap-n">20</span>%</label><input type="range" id="g-gelap" min="0" max="80" value="20"></div>
+        <label class="cek"><input type="checkbox" id="g-alamat" checked> Tampilkan alamat situs</label>
       </fieldset>
     </div>
   </div>
@@ -1524,6 +1541,8 @@ Alon-alon waton kelakon.</textarea>
     const lebar = (t, f) => { ctx.font = f; return ctx.measureText(t).width; };
     // Tulisan tanpa spasi dipotong per suku kata: sebelum huruf dasar, tetapi tidak sesudah pangkon/penyambung pasangan atau layar
     const LEKAT = /[\uA9C0\u{11F42}\u{11F02}]/u;
+    // Suku kata yang hanya konsonan mati (mis. na pangkon di akhir kata) ikut suku sebelumnya, jangan memulai baris
+    const MATI = /^\p{Lo}[^\p{Lo}\p{Nd}]*[\uA9C0\u1B44\u1BAA\u1BF2\u1BF3\uA953\u{11F42}][^\p{Lo}\p{Nd}]*$/u;
     const sukuKata = t => t.match(/[\p{Lo}\p{Nd}][^\p{Lo}\p{Nd}]*|[^\p{Lo}\p{Nd}]+/gu) || [];
     const potong = [];
     for (const b of baris) {
@@ -1534,7 +1553,7 @@ Alon-alon waton kelakon.</textarea>
         if (!t) return;
         for (const g of (b.rapat ? sukuKata(t) : [t])) {
           const k = kata[kata.length - 1];
-          if (b.rapat && k.length && /[\p{Lo}\p{Nd}]/u.test(g[0]) && !LEKAT.test(akhir)) kata.push(Object.assign([{ t: g, font: r.font }], { sep: false }));
+          if (b.rapat && k.length && /[\p{Lo}\p{Nd}]/u.test(g[0]) && !MATI.test(g) && !LEKAT.test(akhir)) kata.push(Object.assign([{ t: g, font: r.font }], { sep: false }));
           else k.push({ t: g, font: r.font });
           akhir = [...g].pop();
         }
@@ -1550,13 +1569,24 @@ Alon-alon waton kelakon.</textarea>
         runs.forEach(g => { g.w = lebar(g.t, g.font); });
         potong.push({ ...b, runs, w: runs.reduce((a, g) => a + g.w, 0) });
       };
-      for (const k of kata) {
-        const wk = k.reduce((a, g) => a + lebar(g.t, g.font), 0);
-        const jarak = k.sep ? spasi : 0;
-        if (isi.length && w + jarak + wk > maks) { tutup(); isi = []; w = 0; }
-        w += (isi.length ? jarak : 0) + wk; isi.push(k);
+      // Potong serakah dengan lebar mw; lalu cari lebar terkecil yang jumlah barisnya sama, supaya panjang baris seimbang
+      const lebarKata = kata.map(k => k.reduce((a, g) => a + lebar(g.t, g.font), 0));
+      const bagi = mw => {
+        const grup = []; let g = [], gw = 0;
+        kata.forEach((k, j) => {
+          const jarak = k.sep ? spasi : 0;
+          if (g.length && gw + jarak + lebarKata[j] > mw) { grup.push(g); g = []; gw = 0; }
+          gw += (g.length ? jarak : 0) + lebarKata[j]; g.push(k);
+        });
+        grup.push(g); return grup;
+      };
+      let grup = bagi(maks);
+      if (grup.length > 1) {
+        let lo = maks / grup.length, hi = maks;
+        for (let j = 0; j < 14; j++) { const m = (lo + hi) / 2; if (bagi(m).length > grup.length) lo = m; else hi = m; }
+        grup = bagi(hi);
       }
-      tutup();
+      for (const g of grup) { isi = g; tutup(); }
     }
     baris.length = 0; baris.push(...potong);
     const w = Math.max(10, ...baris.map(b => b.w)), h = Math.max(10, baris.reduce((a, b) => a + b.h, 0));
@@ -1867,6 +1897,7 @@ Alon-alon waton kelakon.</textarea>
     $('g-kosong').hidden = !kosong;
     if (kosong) { $('g-daftar').innerHTML = ''; return; }
     $('g-daftar').innerHTML = st.lapis.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === st.pilih}">Teks ${i + 1}</button>`).join('');
+    $('g-daftar').hidden = st.lapis.length < 2;
     $('g-src').value = L.src;
     tekan($('g-jenis'), 'jenis', L.jenis); tekan($('g-rata'), 'rata', L.rata); tekan($('g-gaya'), 'gaya', L.gaya);
     tekan($('g-spasi-baris'), 'spasi', L.spasi === true); $('g-spasi-baris').hidden = L.jenis === 'latin';/* JAWA-SAJA */
@@ -1875,7 +1906,7 @@ Alon-alon waton kelakon.</textarea>
     $('g-ukl').value = L.ukuranLatin; $('g-ukl-n').textContent = L.ukuranLatin;
     $('g-ukl-baris').hidden = L.jenis !== 'dua';
     $('g-ukuran-lbl').textContent = L.jenis === 'latin' ? 'Ukuran' : 'Ukuran aksara';
-    $('g-ketebalan').value = L.tebal; $('g-jarak').value = L.jarak ?? 100; $('g-jarak-n').textContent = L.jarak ?? 100; $('g-rot').value = L.rot; $('g-rot-n').textContent = L.rot;
+    $('g-ketebalan').value = L.tebal; $('g-ketebalan-n').textContent = L.tebal; $('g-jarak').value = L.jarak ?? 100; $('g-jarak-n').textContent = L.jarak ?? 100; $('g-rot').value = L.rot; $('g-rot-n').textContent = L.rot;
     $('g-garis').value = L.garis; $('g-bayang').value = L.bayang; $('g-kotak').value = L.kotak;
     $('g-warna-garis').value = L.warnaGaris; $('g-warna-kotak').value = L.warnaKotak;
     $('g-op').value = Math.round(L.opKotak * 100);
@@ -2082,6 +2113,7 @@ Alon-alon waton kelakon.</textarea>
     if (f === 'ukuran') $('g-ukuran-n').textContent = el.value;
     if (f === 'ukuranLatin') $('g-ukl-n').textContent = el.value;
     if (f === 'jarak') $('g-jarak-n').textContent = el.value;
+    if (f === 'tebal') $('g-ketebalan-n').textContent = el.value;
     if (f === 'warna') tandaiWarna();
     ubah();
   }));
@@ -2142,8 +2174,18 @@ Alon-alon waton kelakon.</textarea>
     st.lapis.push(lapisBaru({ src: 'Sugeng rawuh', warna: L.warna, manual: L.manual, pasanganWarna: L.pasanganWarna, y: kosong, ukuran: 90 }));
     st.pilih = st.lapis.length - 1; isiPanel(); ubah(); $('g-src').focus(); $('g-src').select();
   });
+  // Teks yang dihapus bisa dikembalikan lewat tombol Urungkan selama beberapa detik
+  let terhapus = null;
+  const tutupUrung = () => { $('g-urung').hidden = true; terhapus = null; };
+  $('g-urung-tbl').addEventListener('click', () => {
+    if (!terhapus) return;
+    st.lapis.splice(terhapus.i, 0, terhapus.L); st.pilih = terhapus.i;
+    clearTimeout(tutupUrung.t); tutupUrung(); isiPanel(); ubah();
+  });
   function hapusLapis() {
     if (!sel()) return;
+    terhapus = { L: sel(), i: st.pilih };
+    $('g-urung').hidden = false; clearTimeout(tutupUrung.t); tutupUrung.t = setTimeout(tutupUrung, 7000);
     st.lapis.splice(st.pilih, 1); st.pilih = Math.min(st.pilih, st.lapis.length - 1);
     if (st.pilih < 0 && st.lapis.length) st.pilih = 0;
     isiPanel(); ubah();
@@ -2208,10 +2250,10 @@ Alon-alon waton kelakon.</textarea>
   const kenaPegangan = p => {
     const L = sel(); if (!L || !L._m) return null;
     const q = lokal(L, p), P = pegangan(L), r = 30 * p.s;
-    if (Math.hypot(q.x - P.hapus.x, q.y - P.hapus.y) < r) return 'hapus';
-    if (Math.hypot(q.x - P.putar.x, q.y - P.putar.y) < r) return 'putar';
-    if (Math.hypot(q.x - P.besar.x, q.y - P.besar.y) < r) return 'besar';
-    return null;
+    // Pegangan yang paling dekat yang dipilih, supaya × tidak terkena saat teks kecil dan pegangannya berdempetan
+    let kena = null, jarak = r;
+    for (const n of ['besar', 'putar', 'hapus']) { const d = Math.hypot(q.x - P[n].x, q.y - P[n].y); if (d < jarak) { jarak = d; kena = n; } }
+    return kena;
   };
   // Sudut yang sering dipakai: teks menempel bila dekat
   const SUDUT = [0, 15, -15, 45, -45, 90, -90, 135, -135, 180, -180];
@@ -2220,11 +2262,13 @@ Alon-alon waton kelakon.</textarea>
     const p = titik(e), s = kanvas.width / 1080;
     const L = sel(), q = L ? lokal(L, p) : { x: 0, y: 0 }, m = L?._m;
     const kena = L ? kenaPegangan(p) : null;
-    if (kena === 'hapus') { e.preventDefault(); hapusLapis(); return; }
-    if (kena === 'putar') {
+    if (kena === 'hapus') {
+      // Hapus baru terjadi saat jari/tetikus dilepas di tempat yang sama (diketuk, bukan diseret)
+      seret = { mode: 'hapus', x0: e.clientX, y0: e.clientY };
+    } else if (kena === 'putar') {
       seret = { mode: 'putar' };
     } else if (kena === 'besar') {
-      seret = { mode: 'besar', d0: Math.hypot(q.x, q.y), u0: L.ukuran, ul0: L.ukuranLatin };
+      seret = { mode: 'besar', d0: Math.hypot(q.x, q.y), u0: L.ukuran, ul0: L.ukuranLatin, min: Math.max(16, Math.round(14 * p.s)) };
     } else {
       const i = [...st.lapis.keys()].reverse().find(i => {
         const M = st.lapis[i]._m, r = lokal(st.lapis[i], p);
@@ -2250,6 +2294,7 @@ Alon-alon waton kelakon.</textarea>
       return;
     }
     const p = titik(e), L = sel();
+    if (seret.mode === 'hapus') { if (Math.hypot(e.clientX - seret.x0, e.clientY - seret.y0) > 12) seret.batal = true; return; }
     if (seret.mode === 'putar') {
       let a = Math.atan2(p.y - L.y * kanvas.height, p.x - L.x * kanvas.width) * 180 / Math.PI + 90;
       if (a > 180) a -= 360;
@@ -2268,7 +2313,7 @@ Alon-alon waton kelakon.</textarea>
     if (seret.mode === 'besar') {
       const q = lokal(L, p);
       const r = Math.hypot(q.x, q.y) / Math.max(1, seret.d0);
-      L.ukuran = Math.round(Math.max(16, Math.min(600, seret.u0 * r)));
+      L.ukuran = Math.round(Math.max(Math.min(seret.min, seret.u0), Math.min(600, seret.u0 * r)));
       L.ukuranLatin = Math.round(Math.max(10, Math.min(300, seret.ul0 * L.ukuran / seret.u0)));
       $('g-ukuran').value = L.ukuran; $('g-ukuran-n').textContent = L.ukuran;
       $('g-ukl').value = L.ukuranLatin; $('g-ukl-n').textContent = L.ukuranLatin;
@@ -2280,7 +2325,9 @@ Alon-alon waton kelakon.</textarea>
     }
     gambar();
   });
-  const lepas = () => { const ada = !!seret; seret = null; kanvas.style.cursor = ''; panduX = panduY = false; if (ada) ubah(); else gambar(); };
+  const lepas = e => {
+    if (seret?.mode === 'hapus') { const ok = e.type === 'pointerup' && !seret.batal; seret = null; if (ok) hapusLapis(); else gambar(); return; }
+    const ada = !!seret; seret = null; kanvas.style.cursor = ''; panduX = panduY = false; if (ada) ubah(); else gambar(); };
   kanvas.addEventListener('pointerup', lepas);
   kanvas.addEventListener('pointercancel', lepas);
   kanvas.addEventListener('keydown', e => {
@@ -2374,6 +2421,11 @@ Alon-alon waton kelakon.</textarea>
     } finally { tombol.disabled = false; }
   };
   if (unduhBiasa) $('g-teks-saja').hidden = false;
+  // Laptop: lipatan cetak langsung terbuka; HP: tertutup supaya tidak memanjangkan halaman
+  if (matchMedia('(min-width: 901px)').matches) $('g-teks-saja').open = true;
+  $('g-unduh-cepat').addEventListener('click', () => { const t = ['g-bagi', 'g-unduh', 'g-tampil'].map($).find(b => !b.hidden); t?.click(); });
+  // Selama panel editor terlihat di HP, tombol melayang (masukan, donasi) disembunyikan agar tidak menutupi pengaturan
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(x => document.documentElement.classList.toggle('di-gambar', x.isIntersecting)), { rootMargin: '-10% 0px -10% 0px' }).observe(document.querySelector('.gb-panel'));
   $('g-svg').addEventListener('click', () => eksporTeks('svg'));
   $('g-png-besar').addEventListener('click', () => eksporTeks('png'));
   window.claude?.use?.('downloads').then(d => { if (d) { unduhan = d; $('g-unduh').hidden = false; } }).catch(() => {});
