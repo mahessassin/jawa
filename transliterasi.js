@@ -10,7 +10,7 @@
 // Tanda ^ menandai aksara gedhé: di depan vokal menjadi aksara swara (^Indonésia → ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ),
 // di depan konsonan menjadi aksara murda (^Prabu → ꦦꦿꦧꦸ), atau aksara mahaprana untuk j d dh th, dan ra agung untuk r.
 // Huruf Kawi dan Sanskerta: ā ī ū (tarung, wulu melik, suku mendut), ṛ ṝ ḷ ḹ (pa cêrêk, nga lêlêt), ṭ ḍ ṇ ś ṣ, ṭh ḍh jh,
-// bh ph (ba dan pa murda), ṁ (cecak), ḥ (wignyan), m̐ (panyangga). Ketik juga .t .d .n .s .r .l .m .h → ṭ ḍ ṇ ṣ ṛ ḷ ṁ ḥ.
+// ^bh ^ph (ba dan pa murda; bh dan ph tanpa ^ tetap dua huruf: Subhan), ṁ (cecak), ḥ (wignyan), m̐ (panyangga). Ketik juga .t .d .n .s .r .l .m .h → ṭ ḍ ṇ ṣ ṛ ḷ ṁ ḥ.
 (function (root) {
   const TELU = '꦳';                               // cecak telu, penanda aksara rékan
   const NGLEGENA = {
@@ -20,11 +20,10 @@
     f: 'ꦥ' + TELU, v: 'ꦮ' + TELU, z: 'ꦗ' + TELU, kh: 'ꦏ' + TELU, gh: 'ꦒ' + TELU,
     dz: 'ꦢ' + TELU, sy: 'ꦱ' + TELU, q: 'ꦐ',
     // huruf Kawi dan Sanskerta
-    'ṭ': 'ꦛ', 'ḍ': 'ꦝ', 'ṇ': 'ꦟ', 'ś': 'ꦯ', 'ṣ': 'ꦰ', 'ṭh': 'ꦜ', 'ḍh': 'ꦞ', jh: 'ꦙ', bh: 'ꦨ', ph: 'ꦦ'
+    'ṭ': 'ꦛ', 'ḍ': 'ꦝ', 'ṇ': 'ꦟ', 'ś': 'ꦯ', 'ṣ': 'ꦰ', 'ṭh': 'ꦜ', 'ḍh': 'ꦞ', jh: 'ꦙ'
   };
   const NAMA_KONS = { 'ṭ': 'tha (ṭ)', 'ḍ': 'dha (ḍ)', 'ṇ': 'na murda (ṇ)', 'ś': 'sa murda (ś)', 'ṣ': 'sa mahaprana (ṣ)',
-    'ṭh': 'tha mahaprana (ṭh)', 'ḍh': 'dha mahaprana (ḍh)', jh: 'ja mahaprana (jh)',
-    bh: 'ba murda (bh)', ph: 'pa murda (ph)' };
+    'ṭh': 'tha mahaprana (ṭh)', 'ḍh': 'dha mahaprana (ḍh)', jh: 'ja mahaprana (jh)' };
   const REKAN = new Set(['f', 'v', 'z', 'kh', 'gh', 'dz', 'sy', 'q']);
   const VOKAL = { a: '', i: 'ꦶ', u: 'ꦸ', 'é': 'ꦺ', o: 'ꦺꦴ', e: 'ꦼ', 'ā': 'ꦴ', 'ī': 'ꦷ', 'ū': 'ꦹ' };
   // ṛ ṝ ḷ ḹ: sesudah konsonan menjadi keret (ꦏꦽ) atau pasangan nga lêlêt, selain itu pa cêrêk dan nga lêlêt
@@ -57,7 +56,7 @@
   const NAMA_SISIP = { y: 'pengkal', r: 'cakra' };
   const nama = x => (REKAN.has(x) ? `${x}a (rékan)` : NAMA_KONS[x] || `${x}a`);
 
-  const TOKEN = /\^|ṭh|ḍh|ng|ny|dh|th|kh|gh|dz|sy|jh|bh|ph|[aiuéoeāīū]|[ṛṝḷḹ]|[bcdfghjklmnpqrstvwxyzṭḍṇśṣ]|[ṁḥ\u0310]|[0-9]+|[\s\S]/g;
+  const TOKEN = /\^|ṭh|ḍh|ng|ny|dh|th|kh|gh|dz|sy|jh|[aiuéoeāīū]|[ṛṝḷḹ]|[bcdfghjklmnpqrstvwxyzṭḍṇśṣ]|[ṁḥ\u0310]|[0-9]+|[\s\S]/g;
 
   function siapkan(teks) {
     return teks.normalize('NFC')
@@ -153,6 +152,8 @@
             tambah(sambung + NGLEGENA[x], x,                            // Jawa → ꦗꦮ, sastra → ꦱꦱ꧀ꦠꦿ
               pasangan ? `pasangan ${x}a` : `pangkon, lalu ${x}a`);
           }
+        } else if (pakaiSwara && (x === 'b' || x === 'p') && lanjut === 'h' && !lanjutAwal) {
+          baru(MURDA[x], x + 'h', `${x}a murda (${x}h)`); i++;              // ^bhakti → ꦨꦏ꧀ꦠꦶ
         } else if (pakaiSwara && x in MURDA) {
           baru(MURDA[x], x, `${x}a murda`);                                // ^Bagus → ꦨꦒꦸꦱ꧀
         } else if (pakaiSwara && x in MAHAPRANA) {
