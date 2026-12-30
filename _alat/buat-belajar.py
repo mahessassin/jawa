@@ -87,6 +87,7 @@ def kepala_html(judul, deskripsi, url, og_judul, og_desk, jenis, naik, ld):
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=1)}
 </script>
+<script src="/alat/tema.js"></script>
 </head>
 <body>
 '''
