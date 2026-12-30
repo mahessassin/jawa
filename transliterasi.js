@@ -31,7 +31,10 @@
   const RERENGGAN = { '{': '꧁', '}': '꧂' };         // rerenggan kiwa dan tengen, hiasan pembuka dan penutup
   const PADA = { '꧁': 'rerenggan kiwa', '꧂': 'rerenggan tengen', '꧃': 'pada andhap', '꧄': 'pada madya', '꧅': 'pada luhur', '꧆': 'pada windu',
     '꧇': 'pada pangkat', '꧊': 'pada adeg', '꧋': 'pada adeg-adeg', '꧌': 'pada piseleh', '꧍': 'pada piseleh walikan', '꧞': 'pada tirta tumetes', '꧟': 'pada isen-isen', 'ꧏ': 'pangrangkep' };
-  const AKSARA_SWARA = { a: 'ꦄ', i: 'ꦆ', u: 'ꦈ', 'é': 'ꦌ', o: 'ꦎ' };
+  const AKSARA_SWARA = { a: 'ꦄ', i: 'ꦆ', u: 'ꦈ', 'é': 'ꦌ', o: 'ꦎ', ai: 'ꦍ', au: 'ꦎꦴ' };
+  // Diftong ai/au (terutama kata Kawi dan Sanskerta) ditulis dengan dirga mure, au = dirga mure + tarung.
+  // Bawaannya ai/au tetap dua vokal (pantai → ꦥꦤ꧀ꦠꦲꦶ); tulis ^ di antaranya untuk sandhangan: da^itya → ꦢꦻꦠꦾ.
+  const DIFTONG = { i: 'ꦻ', u: 'ꦻꦴ' }, NAMA_DIFTONG = { i: 'dirga mure', u: 'dirga mure + tarung' };
   const MURDA = { n: 'ꦟ', c: 'ꦖ', k: 'ꦑ', t: 'ꦡ', s: 'ꦯ', p: 'ꦦ', ny: 'ꦘ', g: 'ꦓ', b: 'ꦨ' };
 
   const NAMA_VOKAL = { i: 'wulu', u: 'suku', 'é': 'taling', o: 'taling tarung', e: 'pepet' };
@@ -79,11 +82,20 @@
       const x = t[i], lanjut = t[i + 1], lanjutAwal = !!awal[i + 1];
       const lanjutVokal = lanjut in VOKAL && !lanjutAwal;
 
+      if (x === '^' && cur && !mati && !awal[i] && t[i - 1] === 'a' && (lanjut === 'i' || lanjut === 'u') && !lanjutAwal) {
+        if (cur.a === AKSARA_SWARA.a) { cur.a = AKSARA_SWARA['a' + lanjut]; cur.l += lanjut; cur.k = [`aksara swara a${lanjut}`]; }   // ^a^i → ꦍ
+        else tambah(DIFTONG[lanjut], lanjut, `${NAMA_DIFTONG[lanjut]} (a${lanjut})`);                                          // da^itya → ꦢꦻꦠꦾ
+        i++; swara = false; sesudahVokal = true; putus = false;
+        continue;
+      }
       if (x === '^') { if (!mati) swara = true; continue; }   // penanda aksara swara
       const pakaiSwara = swara; swara = false;
 
       if (x in VOKAL) {
-        if (!mati && pakaiSwara && x in AKSARA_SWARA) baru(AKSARA_SWARA[x], x, `aksara swara ${x}`);   // ^Ana → ꦄꦤ
+        if (!mati && pakaiSwara && x === 'a' && (lanjut === 'i' || lanjut === 'u') && !lanjutAwal) {   // ^ai → ꦍ, ^au → ꦎꦴ
+          baru(AKSARA_SWARA['a' + lanjut], 'a' + lanjut, `aksara swara a${lanjut}`); i++;
+        }
+        else if (!mati && pakaiSwara && x in AKSARA_SWARA) baru(AKSARA_SWARA[x], x, `aksara swara ${x}`);   // ^Ana → ꦄꦤ
         else if (mati && awal[i]) tambah(sambung + 'ꦲ' + VOKAL[x], x,      // tanpa spasi: pitik iku → ꦥꦶꦠꦶꦏ꧀ꦲꦶꦏꦸ
           (pasangan ? 'pasangan ha' : 'pangkon, lalu ha') + (x === 'a' ? '' : ` + ${NAMA_VOKAL[x]} (${x})`));
         else if (mati) tambah(VOKAL[x], x, x === 'a' ? '' : `${NAMA_VOKAL[x]} (${x})`);
@@ -197,7 +209,7 @@
       else if (c === TELU && suku && DARI_REKAN[suku.b]) suku.c = DARI_REKAN[suku.b];
       else if (suku && c in BALIK_SISIP) suku.c += BALIK_SISIP[c];
       else if (suku && c === KERET) { suku.c += 'r'; suku.v = 'e'; }
-      else if (suku && c === 'ꦴ') suku.v = suku.v === 'é' ? 'o' : 'a';
+      else if (suku && c === 'ꦴ') suku.v = suku.v === 'é' ? 'o' : suku.v === 'ai' ? 'au' : suku.b === 'ꦎ' ? 'au' : 'a';   // ꦏꦻꦴ → kau, ꦎꦴ → au
       else if (suku && c in BALIK_VOKAL) suku.v = BALIK_VOKAL[c];
       else if (suku && c === PANGKON) suku.v = '';
       else if (c in BALIK_AKHIR) { if (suku) suku.f += BALIK_AKHIR[c]; else out += BALIK_AKHIR[c]; }
