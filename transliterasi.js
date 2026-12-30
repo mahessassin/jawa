@@ -8,7 +8,9 @@
 // atau dengan pangkon yang tampak (pangkon + ZWNJ) bila mode pangkon dipilih.
 // Vokal di awal kata ditulis dengan ha (ꦲ), sesuai kebiasaan tulisan Jawa.
 // Tanda ^ menandai aksara gedhé: di depan vokal menjadi aksara swara (^Indonésia → ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ),
-// di depan konsonan menjadi aksara murda (^Prabu → ꦦꦿꦧꦸ).
+// di depan konsonan menjadi aksara murda (^Prabu → ꦦꦿꦧꦸ), atau aksara mahaprana untuk j d dh th, dan ra agung untuk r.
+// Huruf Kawi dan Sanskerta: ā ī ū (tarung, wulu melik, suku mendut), ṛ ṝ ḷ ḹ (pa cêrêk, nga lêlêt), ṭ ḍ ṇ ś ṣ, ṭh ḍh jh,
+// bh ph (ba dan pa murda), ṁ (cecak), ḥ (wignyan), m̐ (panyangga). Ketik juga .t .d .n .s .r .l .m .h → ṭ ḍ ṇ ṣ ṛ ḷ ṁ ḥ.
 (function (root) {
   const TELU = '꦳';                               // cecak telu, penanda aksara rékan
   const NGLEGENA = {
@@ -16,10 +18,20 @@
     p: 'ꦥ', dh: 'ꦝ', j: 'ꦗ', y: 'ꦪ', ny: 'ꦚ', m: 'ꦩ', g: 'ꦒ', b: 'ꦧ', th: 'ꦛ', ng: 'ꦔ',
     // aksara rékan (serapan)
     f: 'ꦥ' + TELU, v: 'ꦮ' + TELU, z: 'ꦗ' + TELU, kh: 'ꦏ' + TELU, gh: 'ꦒ' + TELU,
-    dz: 'ꦢ' + TELU, sy: 'ꦱ' + TELU, q: 'ꦐ'
+    dz: 'ꦢ' + TELU, sy: 'ꦱ' + TELU, q: 'ꦐ',
+    // huruf Kawi dan Sanskerta
+    'ṭ': 'ꦛ', 'ḍ': 'ꦝ', 'ṇ': 'ꦟ', 'ś': 'ꦯ', 'ṣ': 'ꦰ', 'ṭh': 'ꦜ', 'ḍh': 'ꦞ', jh: 'ꦙ', bh: 'ꦨ', ph: 'ꦦ'
   };
+  const NAMA_KONS = { 'ṭ': 'tha (ṭ)', 'ḍ': 'dha (ḍ)', 'ṇ': 'na murda (ṇ)', 'ś': 'sa murda (ś)', 'ṣ': 'sa mahaprana (ṣ)',
+    'ṭh': 'tha mahaprana (ṭh)', 'ḍh': 'dha mahaprana (ḍh)', jh: 'ja mahaprana (jh)',
+    bh: 'ba murda (bh)', ph: 'pa murda (ph)' };
   const REKAN = new Set(['f', 'v', 'z', 'kh', 'gh', 'dz', 'sy', 'q']);
-  const VOKAL = { a: '', i: 'ꦶ', u: 'ꦸ', 'é': 'ꦺ', o: 'ꦺꦴ', e: 'ꦼ' };
+  const VOKAL = { a: '', i: 'ꦶ', u: 'ꦸ', 'é': 'ꦺ', o: 'ꦺꦴ', e: 'ꦼ', 'ā': 'ꦴ', 'ī': 'ꦷ', 'ū': 'ꦹ' };
+  // ṛ ṝ ḷ ḹ: sesudah konsonan menjadi keret (ꦏꦽ) atau pasangan nga lêlêt, selain itu pa cêrêk dan nga lêlêt
+  const VOKAL_KAWI = { 'ṛ': 'ꦉ', 'ṝ': 'ꦉꦴ', 'ḷ': 'ꦊ', 'ḹ': 'ꦋ' };
+  const NAMA_VOKAL_KAWI = { 'ṛ': 'pa cêrêk (ṛ)', 'ṝ': 'pa cêrêk + tarung (ṝ)', 'ḷ': 'nga lêlêt (ḷ)', 'ḹ': 'nga lêlêt raswadi (ḹ)' };
+  const TANDA = { 'ṁ': ['ꦁ', 'cecak (ṁ)'], 'ḥ': ['ꦃ', 'wignyan (ḥ)'], '\u0310': ['ꦀ', 'panyangga (m̐)'] };
+  const TITIK = { t: 'ṭ', d: 'ḍ', n: 'ṇ', s: 'ṣ', r: 'ṛ', l: 'ḷ', m: 'ṁ', h: 'ḥ' };
   const AKHIR = { ng: 'ꦁ', r: 'ꦂ', h: 'ꦃ' };       // cecak, layar, wignyan
   const SISIP = { y: 'ꦾ', r: 'ꦿ' };               // pengkal, cakra
   const KERET = 'ꦽ';                              // cakra + pepet (rê)
@@ -31,21 +43,27 @@
   const RERENGGAN = { '{': '꧁', '}': '꧂' };         // rerenggan kiwa dan tengen, hiasan pembuka dan penutup
   const PADA = { '꧁': 'rerenggan kiwa', '꧂': 'rerenggan tengen', '꧃': 'pada andhap', '꧄': 'pada madya', '꧅': 'pada luhur', '꧆': 'pada windu',
     '꧇': 'pada pangkat', '꧊': 'pada adeg', '꧋': 'pada adeg-adeg', '꧌': 'pada piseleh', '꧍': 'pada piseleh walikan', '꧞': 'pada tirta tumetes', '꧟': 'pada isen-isen', 'ꧏ': 'pangrangkep' };
-  const AKSARA_SWARA = { a: 'ꦄ', i: 'ꦆ', u: 'ꦈ', 'é': 'ꦌ', o: 'ꦎ', ai: 'ꦍ', au: 'ꦎꦴ' };
+  const AKSARA_SWARA = { a: 'ꦄ', i: 'ꦆ', u: 'ꦈ', 'é': 'ꦌ', o: 'ꦎ', ai: 'ꦍ', au: 'ꦎꦴ', 'ā': 'ꦄꦴ', 'ī': 'ꦇ', 'ū': 'ꦈꦴ' };
   // Diftong ai/au (terutama kata Kawi dan Sanskerta) ditulis dengan dirga mure, au = dirga mure + tarung.
   // Bawaannya ai/au tetap dua vokal (pantai → ꦥꦤ꧀ꦠꦲꦶ); tulis ^ di antaranya untuk sandhangan: da^itya → ꦢꦻꦠꦾ.
   const DIFTONG = { i: 'ꦻ', u: 'ꦻꦴ' }, NAMA_DIFTONG = { i: 'dirga mure', u: 'dirga mure + tarung' };
   const MURDA = { n: 'ꦟ', c: 'ꦖ', k: 'ꦑ', t: 'ꦡ', s: 'ꦯ', p: 'ꦦ', ny: 'ꦘ', g: 'ꦓ', b: 'ꦨ' };
+  // Aksara gedhé lain dengan ^: mahaprana (Kawi dan Sanskerta) dan ra agung
+  const MAHAPRANA = { j: 'ꦙ', d: 'ꦣ', th: 'ꦜ', dh: 'ꦞ', r: 'ꦬ' };
+  const NAMA_MAHAPRANA = { j: 'ja mahaprana', d: 'da mahaprana', th: 'tha mahaprana', dh: 'dha mahaprana', r: 'ra agung' };
 
-  const NAMA_VOKAL = { i: 'wulu', u: 'suku', 'é': 'taling', o: 'taling tarung', e: 'pepet' };
+  const NAMA_VOKAL = { i: 'wulu', u: 'suku', 'é': 'taling', o: 'taling tarung', e: 'pepet', 'ā': 'tarung', 'ī': 'wulu melik', 'ū': 'suku mendut' };
   const NAMA_AKHIR = { ng: 'cecak', r: 'layar', h: 'wignyan' };
   const NAMA_SISIP = { y: 'pengkal', r: 'cakra' };
-  const nama = x => (REKAN.has(x) ? `${x}a (rékan)` : `${x}a`);
+  const nama = x => (REKAN.has(x) ? `${x}a (rékan)` : NAMA_KONS[x] || `${x}a`);
 
-  const TOKEN = /\^|ng|ny|dh|th|kh|gh|dz|sy|[aiuéoe]|[bcdfghjklmnpqrstvwxyz]|[0-9]+|[\s\S]/g;
+  const TOKEN = /\^|ṭh|ḍh|ng|ny|dh|th|kh|gh|dz|sy|jh|bh|ph|[aiuéoeāīū]|[ṛṝḷḹ]|[bcdfghjklmnpqrstvwxyzṭḍṇśṣ]|[ṁḥ\u0310]|[0-9]+|[\s\S]/g;
 
   function siapkan(teks) {
-    return teks.normalize('NFC').toLowerCase()
+    return teks.normalize('NFC')
+      .replace(/(?<=^|[\s\p{L}'^])\.([tdnsrlmh])/gu, (m, b) => TITIK[b])   // .t .d .n .s .r .l .m .h → ṭ ḍ ṇ ṣ ṛ ḷ ṁ ḥ (huruf kecil saja)
+      .toLowerCase()
+      .replace(/ṃ/g, 'ṁ').replace(/ṅ/g, 'ng').replace(/ñ/g, 'ny').replace(/[mṁ]\u0310/g, '\u0310')
       .replace(/(?<=^|[\s\p{L}'^])\.e/gu, 'é')   // .e = é (taling), pintasan untuk keyboard tanpa é
       .replace(/[èëê]/g, m => (m === 'è' ? 'é' : 'e'))
       .replace(/x/g, 'ks');
@@ -91,6 +109,20 @@
       if (x === '^') { if (!mati) swara = true; continue; }   // penanda aksara swara
       const pakaiSwara = swara; swara = false;
 
+      if (x in VOKAL_KAWI) {
+        if (mati && (x === 'ṛ' || x === 'ṝ')) tambah(KERET + (x === 'ṝ' ? 'ꦴ' : ''), x, `keret (${x})`);           // kṛta → ꦏꦽꦠ
+        else if (mati) tambah(sambung + VOKAL_KAWI[x], x, `pasangan ${NAMA_VOKAL_KAWI[x]}`);
+        else baru(VOKAL_KAWI[x], x, NAMA_VOKAL_KAWI[x]);                                                    // ṛṣi → ꦉꦰꦶ
+        mati = false; sesudahVokal = true; putus = false;
+        continue;
+      }
+      if (x in TANDA) {                                                   // ṁ ḥ m̐
+        const [a, n] = TANDA[x];
+        if (cur && mati) { tambah(PANGKON, '', 'pangkon'); mati = false; }
+        if (cur) tambah(a, x === '\u0310' ? 'm\u0310' : x, n); else baru(a, x === '\u0310' ? 'm\u0310' : x, n);
+        sesudahVokal = false; putus = false;
+        continue;
+      }
       if (x in VOKAL) {
         if (!mati && pakaiSwara && x === 'a' && (lanjut === 'i' || lanjut === 'u') && !lanjutAwal) {   // ^ai → ꦍ, ^au → ꦎꦴ
           baru(AKSARA_SWARA['a' + lanjut], 'a' + lanjut, `aksara swara a${lanjut}`); i++;
@@ -99,8 +131,8 @@
         else if (mati && awal[i]) tambah(sambung + 'ꦲ' + VOKAL[x], x,      // tanpa spasi: pitik iku → ꦥꦶꦠꦶꦏ꧀ꦲꦶꦏꦸ
           (pasangan ? 'pasangan ha' : 'pangkon, lalu ha') + (x === 'a' ? '' : ` + ${NAMA_VOKAL[x]} (${x})`));
         else if (mati) tambah(VOKAL[x], x, x === 'a' ? '' : `${NAMA_VOKAL[x]} (${x})`);
-        else if (!awal[i] && (t[i - 1] === 'i' || t[i - 1] === 'u')) {   // vokal sesudah i/u disambung ya/wa: Indonésia → …ꦱꦶꦪ, buah → ꦧꦸꦮꦃ
-          const g = t[i - 1] === 'i' ? 'y' : 'w';
+        else if (!awal[i] && /^[iuīū]$/.test(t[i - 1] || '')) {   // vokal sesudah i/u disambung ya/wa: Indonésia → …ꦱꦶꦪ, buah → ꦧꦸꦮꦃ
+          const g = /[iī]/.test(t[i - 1]) ? 'y' : 'w';
           baru(NGLEGENA[g] + VOKAL[x], x, x === 'a' ? `${g}a` : `${g}a + ${NAMA_VOKAL[x]} (${x})`);
         }
         else baru('ꦲ' + VOKAL[x], x, x === 'a' ? 'ha' : `ha + ${NAMA_VOKAL[x]} (${x})`);   // aku → ꦲꦏꦸ
@@ -123,6 +155,8 @@
           }
         } else if (pakaiSwara && x in MURDA) {
           baru(MURDA[x], x, `${x}a murda`);                                // ^Bagus → ꦨꦒꦸꦱ꧀
+        } else if (pakaiSwara && x in MAHAPRANA) {
+          baru(MAHAPRANA[x], x, NAMA_MAHAPRANA[x]);                        // ^dharma → ꦞꦂꦩ
         } else if (x in AKHIR && sesudahVokal && !lanjutVokal) {
           tambah(AKHIR[x], x, `${NAMA_AKHIR[x]} (${x})`);                // bangsa, karya, bahkan
           sesudahVokal = false; putus = false;
@@ -191,9 +225,9 @@
     'ꦟ': 'n', 'ꦑ': 'k', 'ꦡ': 't', 'ꦯ': 's', 'ꦦ': 'p', 'ꦘ': 'ny', 'ꦓ': 'g', 'ꦨ': 'b', 'ꦖ': 'c', 'ꦣ': 'd', 'ꦞ': 'dh', 'ꦜ': 'th',
     'ꦙ': 'j', 'ꦰ': 's', 'ꦐ': 'q', 'ꦬ': 'r', 'ꦔ': 'ng' };
   const DARI_REKAN = { 'ꦥ': 'f', 'ꦮ': 'v', 'ꦗ': 'z', 'ꦏ': 'kh', 'ꦒ': 'gh', 'ꦢ': 'dz', 'ꦱ': 'sy' };
-  const SWARA = { 'ꦄ': 'a', 'ꦅ': 'i', 'ꦆ': 'i', 'ꦇ': 'i', 'ꦈ': 'u', 'ꦉ': 're', 'ꦊ': 'le', 'ꦋ': 'leu', 'ꦌ': 'é', 'ꦍ': 'ai', 'ꦎ': 'o' };
-  const BALIK_VOKAL = { 'ꦶ': 'i', 'ꦷ': 'i', 'ꦸ': 'u', 'ꦹ': 'u', 'ꦺ': 'é', 'ꦻ': 'ai', 'ꦼ': 'e' };
-  const BALIK_AKHIR = { 'ꦁ': 'ng', 'ꦂ': 'r', 'ꦃ': 'h' };
+  const SWARA = { 'ꦄ': 'a', 'ꦅ': 'i', 'ꦆ': 'i', 'ꦇ': 'ī', 'ꦈ': 'u', 'ꦉ': 're', 'ꦊ': 'le', 'ꦋ': 'leu', 'ꦌ': 'é', 'ꦍ': 'ai', 'ꦎ': 'o' };
+  const BALIK_VOKAL = { 'ꦶ': 'i', 'ꦷ': 'ī', 'ꦸ': 'u', 'ꦹ': 'ū', 'ꦺ': 'é', 'ꦻ': 'ai', 'ꦼ': 'e' };
+  const BALIK_AKHIR = { 'ꦁ': 'ng', 'ꦂ': 'r', 'ꦃ': 'h', 'ꦀ': 'm\u0310' };
   const BALIK_SISIP = { 'ꦾ': 'y', 'ꦿ': 'r' };
 
   function balik(teks) {
@@ -209,7 +243,8 @@
       else if (c === TELU && suku && DARI_REKAN[suku.b]) suku.c = DARI_REKAN[suku.b];
       else if (suku && c in BALIK_SISIP) suku.c += BALIK_SISIP[c];
       else if (suku && c === KERET) { suku.c += 'r'; suku.v = 'e'; }
-      else if (suku && c === 'ꦴ') suku.v = suku.v === 'é' ? 'o' : suku.v === 'ai' ? 'au' : suku.b === 'ꦎ' ? 'au' : 'a';   // ꦏꦻꦴ → kau, ꦎꦴ → au
+      else if (suku && c === 'ꦴ') suku.v = suku.v === 'é' ? 'o' : suku.v === 'ai' ? 'au' : suku.b === 'ꦎ' ? 'au'      // ꦏꦻꦴ → kau, ꦎꦴ → au
+        : suku.v === 'a' ? 'ā' : suku.v === 'u' ? 'ū' : suku.v;                                                     // ꦏꦴ → kā, ꦈꦴ → ū
       else if (suku && c in BALIK_VOKAL) suku.v = BALIK_VOKAL[c];
       else if (suku && c === PANGKON) suku.v = '';
       else if (c in BALIK_AKHIR) { if (suku) suku.f += BALIK_AKHIR[c]; else out += BALIK_AKHIR[c]; }
@@ -235,6 +270,6 @@
     hakCipta: '© 2026 Mahesa Muhammad Elba'
   });
 
-  root.AksaraJawa = { aturUcapan, sesuaiUcapan, get ucapan() { return ucapanAktif; }, alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, AKSARA_SWARA, PADA, RANGKEP, TENTANG };
+  root.AksaraJawa = { aturUcapan, sesuaiUcapan, get ucapan() { return ucapanAktif; }, alihAksara, analisis, balik, NGLEGENA, VOKAL, AKHIR, SISIP, MURDA, MAHAPRANA, AKSARA_SWARA, PADA, RANGKEP, TENTANG };
   if (typeof module !== 'undefined') module.exports = root.AksaraJawa;
 })(typeof window !== 'undefined' ? window : globalThis);

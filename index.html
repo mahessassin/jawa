@@ -114,6 +114,14 @@
     },
     {
      "@type": "Question",
+     "name": "Bagaimana menulis kata Kawi dan Sanskerta dalam aksara Jawa?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Untuk kata Kawi dan Sanskerta, alat ini mengenal ejaan alih aksara ilmiah: ā ī ū ditulis dengan tarung, wulu melik, dan suku mendut; ṛ dan ḷ dengan pa cêrêk dan nga lêlêt (sesudah konsonan, ṛ menjadi keret); ṇ dan ś menjadi na murda dan sa murda, ṣ menjadi sa mahaprana; bh dan ph menjadi ba murda dan pa murda; ṁ, ḥ, dan m̐ menjadi cecak, wignyan, dan panyangga. Huruf-huruf itu ada di tombol Huruf Kawi dan Sanskerta, atau ketik .t .d .n .s .r .l .m .h. Aksara mahaprana ja, da, dha, tha dan ra agung ditulis dengan ^ di depan hurufnya, misalnya ^dharma. Ejaan Jawa modern tidak memakai huruf-huruf ini."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "Bagaimana menulis ai dan au dalam aksara Jawa?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -260,6 +268,15 @@ button.utama:hover{filter:brightness(1.08)}
 #g-src{font-family:var(--serif),'Aksara Jawa',sans-serif}
 @media (max-width:640px){.papan-hias{order:8}}
 .gb-panel.kosong #g-hias-baris{display:none}
+.papan-kawi{margin-top:14px}
+.papan-kawi summary{cursor:pointer;font-size:13px;letter-spacing:.04em;color:var(--soft);width:max-content}
+.papan-kawi summary span{margin-left:4px;font:400 15px var(--serif);color:var(--aksen)}
+.papan-kawi-isi{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.papan-kawi-isi button{min-width:40px;min-height:38px;padding:0 10px;border-radius:12px;font:400 20px/1 var(--serif);color:var(--aksen);background:var(--hover);border-color:var(--line)}
+.papan-kawi-isi button:hover{border-color:var(--aksen)}
+.papan-kawi-isi button.gabung{font-family:'Noto Serif','Times New Roman',serif}
+.papan-kawi .cat{margin:10px 0 0}
+@media (max-width:640px){.papan-kawi{order:8}}
 /* /JAWA-SAJA */
 .atur{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 28px;margin-top:10px}
 .atur label{font-size:13px;color:var(--soft)}
@@ -718,8 +735,9 @@ Alon-alon waton kelakon.</textarea>
       </div>
       <div class="row contoh" id="contoh" aria-label="Contoh"></div>
       <!-- JAWA-SAJA --><div class="papan-hias hanya-maju" id="papan-hias" role="group" aria-label="Sisipkan tanda hiasan"></div><!-- /JAWA-SAJA -->
-      <p class="cat hanya-balik">Tempel tulisan aksara Jawa di sini. Aksara murda dan aksara swara juga dibaca.</p>
-      <p class="cat hanya-maju">e = pepet, é = taling (ketik .e atau è juga bisa), o = taling tarung. Vokal di awal kata ditulis dengan ha. Untuk aksara murda atau swara, beri tanda <b>^</b> di depan kata atau klik <b>Murda/swara</b>: <b>^Prabu</b> → <span class="aks">ꦦꦿꦧꦸ</span>, <b>^Indonésia</b> → <span class="aks">ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ</span>. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <b>gedhé</b>, <b>thukul</b>. Untuk sandhangan ai/au (kata Kawi), beri <b>^</b> di antaranya: <b>da^itya</b> → <span class="aks">ꦢꦻꦠꦾ</span>. Koma dan titik menjadi pada lingsa <span class="aks">꧈</span> dan pada lungsi <span class="aks">꧉</span>.<!-- JAWA-SAJA --> Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>; tanda hiasan lain dan pangrangkep <span class="aks">ꧏ</span> untuk kata ulang ada di bawah Contoh.<!-- /JAWA-SAJA --></p>
+      <!-- JAWA-SAJA --><details class="papan-kawi hanya-maju" id="papan-kawi"><summary>Huruf Kawi dan Sanskerta <span>ā ī ū ṛ ṣ …</span></summary><div class="papan-kawi-isi" role="group" aria-label="Sisipkan huruf Kawi dan Sanskerta"></div><p class="cat">Atau ketik <b>.t .d .n .s .r .l .m .h</b> → ṭ ḍ ṇ ṣ ṛ ḷ ṁ ḥ. Aksara mahaprana dan ra agung: beri <b>^</b> di depan j, d, dh, th, r (<b>^dharma</b> → <span class="aks">ꦞꦂꦩ</span>).</p></details><!-- /JAWA-SAJA -->
+      <p class="cat hanya-balik">Tempel tulisan aksara Jawa di sini. Aksara murda, mahaprana, swara, dan huruf Kawi juga dibaca.</p>
+      <p class="cat hanya-maju">e = pepet, é = taling (ketik .e atau è juga bisa), o = taling tarung. Vokal di awal kata ditulis dengan ha. Untuk aksara murda atau swara, beri tanda <b>^</b> di depan kata atau klik <b>Murda/swara</b>: <b>^Prabu</b> → <span class="aks">ꦦꦿꦧꦸ</span>, <b>^Indonésia</b> → <span class="aks">ꦆꦤ꧀ꦢꦺꦴꦤꦺꦱꦶꦪ</span>. Tulis <b>dh</b> dan <b>th</b> untuk bunyi Jawa: <b>gedhé</b>, <b>thukul</b>. Untuk sandhangan ai/au (kata Kawi), beri <b>^</b> di antaranya: <b>da^itya</b> → <span class="aks">ꦢꦻꦠꦾ</span>. Huruf Kawi seperti ā ī ū ṛ ṣ ada di tombol <b>Huruf Kawi dan Sanskerta</b>. Koma dan titik menjadi pada lingsa <span class="aks">꧈</span> dan pada lungsi <span class="aks">꧉</span>.<!-- JAWA-SAJA --> Ketik <b>{</b> dan <b>}</b> untuk rerenggan <span class="aks">꧁ ꧂</span>; tanda hiasan lain dan pangrangkep <span class="aks">ꧏ</span> untuk kata ulang ada di bawah Contoh.<!-- /JAWA-SAJA --></p>
     </div>
     <div class="kolom">
       <div class="lbl lbl-hasil"><span><span id="lbl-kanan">Aksara Jawa</span> <span class="aks hanya-maju" aria-hidden="true">ꦲꦏ꧀ꦱꦫ ꦗꦮ</span></span>
@@ -1000,6 +1018,12 @@ Alon-alon waton kelakon.</textarea>
       <p>Huruf <b>e</b> (pepet) ditulis dengan pepet <span class="aks" lang="jv-Java">ꦏꦼ</span>, <b>é</b> (taling) dengan taling <span class="aks" lang="jv-Java">ꦏꦺ</span>, dan <b>o</b> dengan taling tarung <span class="aks" lang="jv-Java">ꦏꦺꦴ</span>. Di alat ini, ketik é dengan tombol <b>Sisipkan é</b>, atau ketik .e atau è yang otomatis menjadi é. Huruf a yang dibaca o, seperti pada kata <i>lara</i>, tetap ditulis a.</p>
     </details>
     <details>
+      <summary><h3>Bagaimana menulis kata Kawi dan Sanskerta dalam aksara Jawa?</h3></summary>
+      <p>Untuk kata Kawi dan Sanskerta, alat ini mengenal ejaan alih aksara ilmiah:</p>
+      <ul><li><b>ā ī ū</b>: tarung <span class="aks" lang="jv-Java">ꦏꦴ</span>, wulu melik <span class="aks" lang="jv-Java">ꦏꦷ</span>, suku mendut <span class="aks" lang="jv-Java">ꦏꦹ</span></li><li><b>ṛ ḷ</b>: pa cêrêk <span class="aks" lang="jv-Java">ꦉ</span> dan nga lêlêt <span class="aks" lang="jv-Java">ꦊ</span>; sesudah konsonan, ṛ menjadi keret: <b>kṛta</b> → <span class="aks" lang="jv-Java">ꦏꦽꦠ</span></li><li><b>ṇ ś ṣ</b>: na murda, sa murda, sa mahaprana: <b>wiṣṇu</b> → <span class="aks" lang="jv-Java">ꦮꦶꦰ꧀ꦟꦸ</span>; <b>bh ph</b>: ba murda dan pa murda</li><li><b>ṁ ḥ m̐</b>: cecak, wignyan, panyangga <span class="aks" lang="jv-Java">ꦏꦀ</span></li><li>Aksara mahaprana <span class="aks" lang="jv-Java">ꦙ ꦣ ꦞ ꦜ</span> dan ra agung <span class="aks" lang="jv-Java">ꦬ</span>: beri <b>^</b> di depan j, d, dh, th, r: <b>^dharma</b> → <span class="aks" lang="jv-Java">ꦞꦂꦩ</span></li></ul>
+      <p>Huruf-huruf itu ada di tombol <b>Huruf Kawi dan Sanskerta</b> di bawah kotak Latin, atau ketik <b>.t .d .n .s .r .l .m .h</b> → ṭ ḍ ṇ ṣ ṛ ḷ ṁ ḥ. Ejaan Jawa modern tidak memakai huruf-huruf ini.</p>
+    </details>
+    <details>
       <summary><h3>Bagaimana menulis ai dan au dalam aksara Jawa?</h3></summary>
       <p>Sandhangan <b>dirga mure</b> <span class="aks" lang="jv-Java">ꦏꦻ</span> menulis bunyi <b>ai</b>, dan dirga mure bersama tarung <span class="aks" lang="jv-Java">ꦏꦻꦴ</span> menulis <b>au</b>. Keduanya terutama dipakai untuk kata Kawi dan Sanskerta, misalnya <i>daitya</i> dan <i>Kaurawa</i>. Kata sehari-hari seperti <i>pantai</i> dan <i>kerbau</i> biasanya ditulis dua vokal dengan ha: <span class="aks" lang="jv-Java">ꦥꦤ꧀ꦠꦲꦶ</span>.</p>
       <p>Di alat ini, ai dan au ditulis dua vokal. Untuk sandhangan, tulis tanda <b>^</b> di antaranya: <b>da^itya</b> → <span class="aks" lang="jv-Java">ꦢꦻꦠꦾ</span>, <b>ka^urawa</b> → <span class="aks" lang="jv-Java">ꦏꦻꦴꦫꦮ</span>. Di awal kata, <b>^ai</b> dan <b>^au</b> menjadi aksara swara <span class="aks" lang="jv-Java">ꦍ</span> dan <span class="aks" lang="jv-Java">ꦎꦴ</span>.</p>
@@ -1049,7 +1073,7 @@ Alon-alon waton kelakon.</textarea>
 </div></footer>
 
 <a class="traktir" id="traktir" href="https://saweria.co/terusin" target="_blank" rel="noopener" aria-label="Jika tool ini bermanfaat, silakan donasi seikhlasnya di Saweria (tab baru)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></svg><span>Jika tool ini bermanfaat,<br>silakan donasi seikhlasnya.</span></a>
-<script src="transliterasi.js?v=f563c2a8"></script>
+<script src="transliterasi.js?v=21f62bd2"></script>
 <script>
 {
   const { alihAksara, analisis, balik, NGLEGENA } = window.AksaraJawa;
@@ -1122,6 +1146,14 @@ Alon-alon waton kelakon.</textarea>
   const setUlang = p => { ulang = p; $('m-rangkep').setAttribute('aria-pressed', p); simpan('ulang', p ? 'ya' : 'tidak'); tulis(); window.editorAksara?.ulang?.(p); };
   $('m-rangkep').setAttribute('aria-pressed', ulang);
   $('papan-hias').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'm-rangkep') setUlang(!ulang); else sisip(b.dataset.s); });
+  // Huruf Kawi dan Sanskerta; tombol tidak mengambil fokus agar keyboard HP tetap terbuka
+  const KAWI = [['ā', 'tarung (a panjang)'], ['ī', 'wulu melik (i panjang)'], ['ū', 'suku mendut (u panjang)'], ['ṛ', 'pa cêrêk, atau keret sesudah konsonan'], ['ṝ', 'pa cêrêk + tarung'],
+    ['ḷ', 'nga lêlêt'], ['ḹ', 'nga lêlêt raswadi'], ['ṭ', 'tha'], ['ḍ', 'dha'], ['ṇ', 'na murda'], ['ś', 'sa murda'], ['ṣ', 'sa mahaprana'],
+    ['ṁ', 'cecak'], ['ḥ', 'wignyan'], ['m\u0310', 'panyangga']];
+  const papanKawi = document.querySelector('.papan-kawi-isi');
+  papanKawi.innerHTML = KAWI.map(([h, n]) => `<button type="button" data-h="${h}" title="${n}" aria-label="${h}, ${n}"${h.length > 1 ? ' class="gabung"' : ''}>${h}</button>`).join('');
+  papanKawi.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  papanKawi.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) sisip(b.dataset.h); });
 /* /JAWA-SAJA */
 
   // Uraian suku kata
@@ -1172,7 +1204,7 @@ Alon-alon waton kelakon.</textarea>
     latin.value = arah === 'maju' ? CONTOH[b.dataset.i] : alihAksara(CONTOH[b.dataset.i], { pasangan, spasi/* JAWA-SAJA */, ulang/* /JAWA-SAJA */ }); tulis();
   });
 
-  const SANDHANGAN = [['ꦏꦶ', 'ki', 'wulu'], ['ꦏꦸ', 'ku', 'suku'], ['ꦏꦺ', 'ké', 'taling'], ['ꦏꦺꦴ', 'ko', 'taling tarung'], ['ꦏꦼ', 'ke', 'pepet'], ['ꦏꦻ', 'kai', 'dirga mure', 'ka^i'], ['ꦏꦻꦴ', 'kau', 'dirga mure tarung', 'ka^u'], ['ꦏꦁ', 'kang', 'cecak'], ['ꦏꦂ', 'kar', 'layar'], ['ꦏꦃ', 'kah', 'wignyan'], ['ꦏꦾ', 'kya', 'pengkal'], ['ꦏꦿ', 'kra', 'cakra'], ['ꦏꦽ', 'kre', 'keret'], ['ꦏ꧀', 'k', 'pangkon'], ['ꦏ꧀ꦱ', 'ksa', 'pasangan']];
+  const SANDHANGAN = [['ꦏꦶ', 'ki', 'wulu'], ['ꦏꦸ', 'ku', 'suku'], ['ꦏꦺ', 'ké', 'taling'], ['ꦏꦺꦴ', 'ko', 'taling tarung'], ['ꦏꦼ', 'ke', 'pepet'], ['ꦏꦻ', 'kai', 'dirga mure', 'ka^i'], ['ꦏꦻꦴ', 'kau', 'dirga mure tarung', 'ka^u'], ['ꦏꦴ', 'kā', 'tarung'], ['ꦏꦷ', 'kī', 'wulu melik'], ['ꦏꦹ', 'kū', 'suku mendut'], ['ꦏꦁ', 'kang', 'cecak'], ['ꦏꦂ', 'kar', 'layar'], ['ꦏꦃ', 'kah', 'wignyan'], ['ꦏꦾ', 'kya', 'pengkal'], ['ꦏꦿ', 'kra', 'cakra'], ['ꦏꦽ', 'kre', 'keret'], ['ꦏꦀ', 'kam\u0310', 'panyangga'], ['ꦏ꧀', 'k', 'pangkon'], ['ꦏ꧀ꦱ', 'ksa', 'pasangan']];
   const tile = (aks, lat, nama, s = lat) =>
     `<button type="button" class="tile" data-s="${s}"><span class="aks">${aks}</span><b>${lat}</b>${nama ? `<small>${nama}</small>` : ''}</button>`;
   const DASAR = ['h', 'n', 'c', 'r', 'k', 'd', 't', 's', 'w', 'l', 'p', 'dh', 'j', 'y', 'ny', 'm', 'g', 'b', 'th', 'ng'];
@@ -1181,13 +1213,17 @@ Alon-alon waton kelakon.</textarea>
   $('g-sandhangan').innerHTML = SANDHANGAN.map(([a, l, n, s]) => tile(a, l, n, s)).join('');
   // Pasangan ditampilkan di atas lingkaran titik (◌) sebagai pengganti aksara di depannya
   $('g-pasangan').innerHTML = DASAR.map(l => tile('◌꧀' + NGLEGENA[l], l + 'a')).join('');
-  $('g-murda').innerHTML = ['n', 'c', 'k', 't', 's', 'p', 'ny', 'g', 'b'].map(l => tile(AksaraJawa.MURDA[l], l + 'a')).join('');
-  $('g-swara').innerHTML = [['ꦄ', 'a'], ['ꦆ', 'i'], ['ꦈ', 'u'], ['ꦌ', 'é'], ['ꦎ', 'o'], ['ꦍ', 'ai'], ['ꦎꦴ', 'au']].map(([a, l]) => tile(a, l)).join('');
+  $('g-murda').innerHTML = ['n', 'c', 'k', 't', 's', 'p', 'ny', 'g', 'b'].map(l => tile(AksaraJawa.MURDA[l], l + 'a')).join('')
+    // Mahaprana (Kawi dan Sanskerta) dan ra agung, juga ditulis dengan ^
+    + [['ꦙ', 'ja', 'mahaprana'], ['ꦣ', 'da', 'mahaprana'], ['ꦞ', 'dha', 'mahaprana'], ['ꦜ', 'tha', 'mahaprana'], ['ꦰ', 'ṣa', 'sa mahaprana'], ['ꦬ', 'ra', 'ra agung']].map(([a, l, n]) => tile(a, l, n)).join('');
+  $('g-swara').innerHTML = [['ꦄ', 'a'], ['ꦆ', 'i'], ['ꦈ', 'u'], ['ꦌ', 'é'], ['ꦎ', 'o'], ['ꦍ', 'ai'], ['ꦎꦴ', 'au'], ['ꦄꦴ', 'ā'], ['ꦇ', 'ī'], ['ꦈꦴ', 'ū'],
+    ['ꦉ', 'ṛ', 'pa cêrêk'], ['ꦉꦴ', 'ṝ', 'pa cêrêk tarung'], ['ꦊ', 'ḷ', 'nga lêlêt'], ['ꦋ', 'ḹ', 'nga lêlêt raswadi']].map(([a, l, n]) => tile(a, l, n)).join('')
+    + tile('ꦅ', 'i', 'i Kawi', 'ꦅ');
   $('g-rekan').innerHTML = REKAN.map(l => tile(NGLEGENA[l], l + 'a')).join('');
   $('g-angka').innerHTML = [...'꧐꧑꧒꧓꧔꧕꧖꧗꧘꧙'].map((a, i) => tile(a, String(i))).join('');
 /* JAWA-SAJA */
   $('g-pada').innerHTML = [['꧈', ',', 'pada lingsa'], ['꧉', '.', 'pada lungsi'], ['꧇', '꧇', 'pada pangkat'], ['ꧏ', '', 'pangrangkep'], ['꧁', '{', 'rerenggan kiwa'], ['꧂', '}', 'rerenggan tengen'],
-    ['꧅', '꧅', 'pada luhur'], ['꧄', '꧄', 'pada madya'], ['꧃', '꧃', 'pada andhap'], ['꧆', '꧆', 'pada windu'], ['꧊', '꧊', 'pada adeg'], ['꧋', '꧋', 'pada adeg-adeg'], ['꧞', '꧞', 'pada tirta tumetes'], ['꧟', '꧟', 'pada isen-isen']]
+    ['꧅', '꧅', 'pada luhur'], ['꧄', '꧄', 'pada madya'], ['꧃', '꧃', 'pada andhap'], ['꧆', '꧆', 'pada windu'], ['꧊', '꧊', 'pada adeg'], ['꧋', '꧋', 'pada adeg-adeg'], ['꧞', '꧞', 'pada tirta tumetes'], ['꧟', '꧟', 'pada isen-isen'], ['꧌', '꧌', 'pada piseleh'], ['꧍', '꧍', 'pada piseleh walikan']]
     .map(([a, t, n]) => `<button type="button" class="tile" data-s="${t}"${t ? '' : ' title="Nyalakan Kata ulang dengan pangrangkep"'}><span class="aks">${a}</span><b>${/[,.{}]/.test(t) ? t : '\u00a0'}</b><small>${n}</small></button>`).join('');
 /* /JAWA-SAJA */
   document.querySelector('.ref').addEventListener('click', e => {
@@ -1207,16 +1243,16 @@ Alon-alon waton kelakon.</textarea>
   $('tik-e').addEventListener('click', () => sisip('é'));
   // Aksara gedhé: pasang atau lepas tanda ^ di depan kata yang sedang ditulis.
   // Di depan vokal menjadi aksara swara, di depan na ca ka ta sa pa nya ga ba menjadi aksara murda.
-  const BISA_GEDHE = /^(?:[aiuéèo]|ny|n(?!g)|c|k(?!h)|t(?!h)|s(?!y)|p|g(?!h)|b)/i;
+  const BISA_GEDHE = /^(?:[aiuéèoāīū]|ny|n(?!g)|c|k(?!h)|t|s(?!y)|p|g(?!h)|b|j|d(?!z)|r)/i;
   window.tandaiSwara = (el, lapor) => {
     const v = el.value, c = el.selectionStart;
     let a = c;
     while (a > 0 && !/[\s.,;:!?()"'“”‘’\-]/.test(v[a - 1])) a--;
-    const jenis = () => (/^[aiuéèo]/i.test(v.slice(a)) ? 'swara' : 'murda');
+    const jenis = () => (/^[aiuéèoāīū]/i.test(v.slice(a)) ? 'swara' : /^(?:j|d|th|r)/i.test(v.slice(a)) ? (/^r/i.test(v.slice(a)) ? 'ra agung' : 'mahaprana') : 'murda');
     if (v[a] === '^') { el.setRangeText('', a, a + 1, 'preserve'); el.setSelectionRange(Math.max(a, c - 1), Math.max(a, c - 1)); lapor('Tanda aksara murda/swara dilepas'); }
     else if (a === c && !/[a-zé]/i.test(v[a] || '')) { el.setRangeText('^', c, c, 'end'); lapor('Ketik kata yang diawali vokal (swara) atau na, ca, ka, ta, sa, pa, nya, ga, ba (murda)'); }
     else if (BISA_GEDHE.test(v.slice(a))) { const j = jenis(); el.setRangeText('^', a, a, 'preserve'); el.setSelectionRange(c + 1, c + 1); lapor(`Kata ini diawali aksara ${j}`); }
-    else { lapor('Aksara murda hanya ada untuk na, ca, ka, ta, sa, pa, nya, ga, ba; aksara swara untuk vokal a, i, u, é, o'); return; }
+    else { lapor('Aksara murda ada untuk na, ca, ka, ta, sa, pa, nya, ga, ba; mahaprana untuk ja, da, dha, tha; ra agung untuk ra; aksara swara untuk vokal'); return; }
     el.focus(); el.dispatchEvent(new Event('input'));
   };
   const laporAlat = t => { $('status').textContent = t; clearTimeout(laporAlat.w); laporAlat.w = setTimeout(() => { $('status').textContent = ''; }, 4000); };
