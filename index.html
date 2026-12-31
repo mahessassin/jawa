@@ -1244,6 +1244,7 @@ Alon-alon waton kelakon.</textarea>
     ['꧅', '꧅', 'pada luhur'], ['꧄', '꧄', 'pada madya'], ['꧃', '꧃', 'pada andhap'], ['꧆', '꧆', 'pada windu'], ['꧊', '꧊', 'pada adeg'], ['꧋', '꧋', 'pada adeg-adeg'], ['꧞', '꧞', 'pada tirta tumetes'], ['꧟', '꧟', 'pada isen-isen'], ['꧌', '꧌', 'pada piseleh'], ['꧍', '꧍', 'pada piseleh walikan']]
     .map(([a, t, n]) => `<button type="button" class="tile" data-s="${t}"${t ? '' : ' title="Nyalakan Kata ulang dengan pangrangkep"'}><span class="aks">${a}</span><b>${/[,.{}]/.test(t) ? t : '\u00a0'}</b><small>${n}</small></button>`).join('');
 /* /JAWA-SAJA */
+  /* JAWA-SAJA */document.querySelectorAll('#g-swara .tile, #g-murda .tile').forEach(t => { if (t.dataset.s) t.dataset.ketik = '^' + t.dataset.s; });/* /JAWA-SAJA */
   document.querySelector('.ref').addEventListener('click', e => {
     const b = e.target.closest('.tile'); if (!b || !b.dataset.s) return;
     sisip((b.closest('#g-swara, #g-murda') ? '^' : '') + b.dataset.s);
@@ -2631,5 +2632,6 @@ Alon-alon waton kelakon.</textarea>
 </script>
 <script src="/alat/lapor.js" defer></script>
 <script src="/alat/ucapan.js" defer></script>
+<script src="/alat/kartu.js" defer></script>
 </body>
 </html>
