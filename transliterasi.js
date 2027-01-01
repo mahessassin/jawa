@@ -149,6 +149,11 @@
           if (x in SISIP && lanjutVokal && !putus) {
             tambah(SISIP[x], x, `${NAMA_SISIP[x]} (${x})`);            // kraton, kyai
           } else {
+            if (pasangan && /꧀[ꦄ-ꦲ]$/u.test(cur.a)) {                // pasangan tidak boleh bersusun dua:
+              cur.a = cur.a.replace(/꧀([ꦄ-ꦲ])$/u, PANGKON + ZWNJ + '$1');   // gemblung → ꦒꦼꦩ꧀‌ꦧ꧀ꦭꦸꦁ (ma berpangkon)
+              const j = cur.k.length - 1;
+              if (/^pasangan /.test(cur.k[j])) cur.k[j] = cur.k[j].replace(/^pasangan /, 'pangkon, lalu ');
+            }
             tambah(sambung + NGLEGENA[x], x,                            // Jawa → ꦗꦮ, sastra → ꦱꦱ꧀ꦠꦿ
               pasangan ? `pasangan ${x}a` : `pangkon, lalu ${x}a`);
           }
