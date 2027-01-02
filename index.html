@@ -300,6 +300,8 @@ h2 + .aks{display:block;font-size:26px;color:var(--aksen);margin-top:6px}
 h3{display:flex;align-items:baseline;gap:12px;font:500 26px/1.2 var(--serif);margin:48px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 h3 .aks{font-size:18px;color:var(--soft)}
 h3 small{margin-left:auto;font:400 13px var(--sans);color:var(--soft)}
+h3 .aks{flex-shrink:0}
+@media (max-width:640px){h3:has(small){flex-wrap:wrap;row-gap:4px}h3 small{flex-basis:100%;margin-left:0}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:124px;padding:6px 4px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);gap:0}
 .tile:hover{background:var(--hover);border-color:var(--aksen)}
